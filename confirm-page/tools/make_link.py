@@ -25,7 +25,10 @@ def default_base():
     m = re.search(r'github\.com[:/]([^/]+)/([^/.]+)', url)
     if not m:
         return None
-    return f'https://{m.group(1).lower()}.github.io/{m.group(2)}/confirm-page/plansign-confirm.html'
+    repo = m.group(2)
+    if repo.lower() == 'plansign':
+        repo = 'Plansign'  # GitHub Pages paths are case-sensitive; a lowercase clone URL would give a 404 link
+    return f'https://{m.group(1).lower()}.github.io/{repo}/confirm-page/plansign-confirm.html'
 
 
 DEFAULT_BASE = default_base()
