@@ -203,7 +203,8 @@ function makePack(d, r, sha) {
   const doNow = units.filter(u => u.k === 'todo' && !r.vetoes[u.x.id]).map(u => ({ ...item(u), ...(u.x.irreversible ? { consent: consented.has(u.x.id) } : {}) }));
   const keep = units.filter(u => u.k === 'decisions' && !r.vetoes[u.x.id]).map(item);
   const vetoed = units.filter(u => r.vetoes[u.x.id]).map(u => ({ ...item(u), section: u.k, ...(r.vetoes[u.x.id].why ? { why: r.vetoes[u.x.id].why } : {}), ...(r.vetoes[u.x.id].edit ? { changeTo: r.vetoes[u.x.id].edit } : {}) }));
-  const id = 'P-' + sha.slice(0, 8) + '-r' + d.round;
+  // Pack id = page + round + answers: the same page answered differently must not share an id.
+  const id = 'P-' + sha.slice(0, 8) + '-r' + d.round + '-' + P.pgSha({ answers: r }).slice(0, 6);
   // The pack never invents what the page did not say: list what is missing instead.
   const missing = [];
   if (!d.intent) missing.push({ field: 'intent', why: en ? 'The page has no goal sentence.' : '頁上沒有目標句。' });

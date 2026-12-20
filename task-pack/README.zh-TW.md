@@ -36,7 +36,7 @@ out/handoff.md           給下一個 AI 讀的交接檔（只讀這個就能做
 
 | 欄位 | 內容 |
 |---|---|
-| `format`、`id`、`madeBy` | `plansign-pack/1`；包號 `P-<指紋前 8 碼>-r<輪>` |
+| `format`、`id`、`madeBy` | `plansign-pack/1`；包號 `P-<指紋前 8 碼>-r<輪>-<答案雜湊前 6 碼>`（0.11.1 起：答案不同，包號就不同） |
 | `ready`、`missing[]` | 能不能直接做；不能時缺哪件哪欄 |
 | `source` | 題目標題、輪次、版本、頁型、語言、指紋 |
 | `intent` | 「我理解你要 X，因為 Y」 |

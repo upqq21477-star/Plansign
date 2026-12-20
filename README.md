@@ -2,7 +2,7 @@
 
 **Make AI ask before it acts — and ask well. Answer on your phone.**
 
-[中文說明](README.zh-TW.md) · MIT License · Status: early (v0.10), not yet tested with outside users
+[中文說明](README.zh-TW.md) · MIT License · Status: early (v0.11), not yet tested with outside users
 
 When an AI needs a decision from you, Plansign turns it into one page you can answer on a phone. Every question must come with **a recommendation, the reason, how sure the AI is, when the recommendation would be wrong, and what each option leads to**. Things that cannot be undone are marked red and need an explicit "I agree" each — silence is not consent. You copy back a fixed-format reply the AI can read reliably.
 

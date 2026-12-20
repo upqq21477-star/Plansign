@@ -36,7 +36,7 @@ A "misunderstood" reply makes no pack (exit 3). Only the answered page is writte
 
 | Field | Meaning |
 |---|---|
-| `format`, `id`, `madeBy` | `plansign-pack/1`; id `P-<first 8 of fingerprint>-r<round>` |
+| `format`, `id`, `madeBy` | `plansign-pack/1`; id `P-<first 8 of fingerprint>-r<round>-<first 6 of answers hash>` (0.11.1: different answers, different id) |
 | `ready`, `missing[]` | Whether it can be worked on as is; if not, which item lacks which field |
 | `source` | Page title, round, version, kind, language, fingerprint |
 | `intent` | "I understand you want X, because Y" |

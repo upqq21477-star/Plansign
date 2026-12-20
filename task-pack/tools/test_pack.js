@@ -112,7 +112,7 @@ fs.writeFileSync(path.join(tmp, 'page.html'), html);
 res = run([path.join(tmp, 'page.html'), '-', path.join(tmp, 'b')], good);
 ok(res.status === 0, 'cli html + stdin: ' + res.stderr);
 // link
-const link = cp.spawnSync('python3', [path.join(ROOT, 'confirm-page', 'tools', 'make_link.py'), sampleJson], { encoding: 'utf8' });
+const link = cp.spawnSync('python3', [path.join(ROOT, 'confirm-page', 'tools', 'make_link.py'), sampleJson, '--base', 'https://example.org/plansign-confirm.html'], { encoding: 'utf8' });
 if (link.status === 0) {
   res = run([link.stdout.trim(), path.join(tmp, 'reply.txt'), path.join(tmp, 'c')]);
   ok(res.status === 0, 'cli link: ' + res.stderr);
@@ -137,6 +137,11 @@ ok(res.status === 2 && !fs.existsSync(path.join(tmp, 'x')), 'cli refused exit 2,
 // missing fields are listed, never invented
 {
   const pk = M.makePack(base, M.parseReply(base, good), P.pgSha(base));
+  { // same page and round, different answers -> different pack id; same answers -> same id
+    const other = M.makePack(base, M.parseReply(base, replyOf(base, makeResult(base, 1))), P.pgSha(base));
+    const again = M.makePack(base, M.parseReply(base, good), P.pgSha(base));
+    ok(other.id !== pk.id && again.id === pk.id && /^P-[0-9a-f]{8}-r\d+-[0-9a-f]{6}$/.test(pk.id), 'pack id depends on the answers');
+  }
   ok(pk.ready === true && pk.missing.length === 0, 'full sample is ready');
   ok(pk.doNow.every(x => x.output && x.acceptance) && pk.doNow.find(x => x.id === 'T3').input === '舊表單（上學期）', 'output / acceptance / input carried into doNow');
   ok(M.handoff(pk).includes('怎樣算完成：') && !M.handoff(pk).includes('不完整'), 'handoff shows done-when, no not-ready block');
