@@ -25,10 +25,20 @@ Or download [`confirm-page/example.en.html`](confirm-page/example.en.html) (Engl
 | [`draw-confirm/`](draw-confirm/) | Draw-confirm board: circle problems on an image or video frame, numbered notes, the AI states its understanding and feasibility (green / yellow / red) before anything is generated | Early (v2); works inside a Claude artifact, offline fallback elsewhere |
 | [`docs/`](docs/) | Why it exists and the rules learned from real failures ([English](docs/en/)) | — |
 
-## Use it with your AI
+## Use it with your AI (phone only, 3 steps)
 
-1. Paste [`confirm-page/prompt.md`](confirm-page/prompt.md) into your AI's instructions. It tells the AI when to ask, how to write a page, and how to read your reply.
-2. The AI sends you a link or a file. Answer on your phone, tap **Copy reply**, paste it back.
+Nothing to install. This works with any chat AI, even one that cannot run code.
+
+1. **Once:** copy everything below the line in [`confirm-page/prompt.md`](confirm-page/prompt.md) into your AI's instructions. A project's instructions (for example a ChatGPT or Claude project) fit it best; short personal-instruction boxes may be too small.
+2. **When the AI needs a decision**, it gives you one of three things:
+   - a link: tap it, the page opens;
+   - an `.html` file: open it in your phone's browser;
+   - a block of page data (text starting with `{"format":"plansign-page/1"`): copy it, open the [empty page](https://upqq21477-star.github.io/Plansign/confirm-page/plansign-confirm.html), paste it into the box and tap **Open this page**. Most chat AIs that cannot run code will do this.
+3. Answer, tap **Copy reply**, and paste the reply back into the chat. The AI reads it and starts.
+
+If the AI just asks in chat instead, say: "Ask me with a Plansign page."
+
+**Task packs** (optional, needs a computer with Node 22): to hand approved work to another AI, run `node task-pack/tools/make_pack.js <page data> <reply> <out folder>` and give the new AI only `handoff.md`. See [`task-pack/`](task-pack/).
 
 How the pieces fit: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -42,7 +52,7 @@ How the pieces fit: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - You still paste your reply back to the AI by hand. Opening a page is one tap if the AI sends a link (`confirm-page/tools/make_link.py`).
 - The page cannot stop an AI from overstepping. Real enforcement belongs to the tool running the AI.
-- The confirm page speaks English or Traditional Chinese (`"lang": "en"` in the page data). Task mode is still Chinese only.
+- The confirm page and task packs speak English or Traditional Chinese (`"lang": "en"` in the page data). The old task mode inside the full page (`Plansign.html`) is Chinese only; use task packs instead.
 
 ## License
 

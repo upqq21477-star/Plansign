@@ -1,6 +1,6 @@
 {
  "format": "plansign-pack/1",
- "id": "P-d3f35535-r1-b329f1",
+ "id": "P-ac9fe593-r1-b329f1",
  "madeBy": "make_pack 0.1",
  "ready": true,
  "missing": [],
@@ -10,7 +10,7 @@
   "version": "草稿 3",
   "kind": "start",
   "lang": "zh",
-  "sha1": "d3f355359bcfd011e954e8ce00f300852165bd45",
+  "sha1": "ac9fe593f10a78c993da10888f7cb0d75a3895fa",
   "note": "page.answered.json 是完整紀錄；放進確認頁會唯讀顯示。"
  },
  "intent": {
@@ -54,9 +54,9 @@
   {
    "id": "Q5",
    "short": "舊資料",
-   "question": "上學期的報名資料怎麼處理？",
+   "question": "清空前，上學期的 180 筆資料要備份到哪？",
    "answer": "先下載備份，再清空表單",
-   "effect": "新表乾淨，舊資料還找得到。",
+   "effect": "備份在你手機，新表乾淨。",
    "followedRecommendation": true
   },
   {
@@ -146,5 +146,5 @@
   "不能撤回的動作，只有標 consent: true 的才能做。",
   "答案做起來行不通或有錯，停下回報，不自己換選項。"
  ],
- "report": "每件照這樣回報：P-d3f35535-r1-b329f1 <件號> 完成|停下 — <證據：檔案、連結或輸出>。沒有證據不算完成。"
+ "report": "每件照這樣回報：P-ac9fe593-r1-b329f1 <件號> 完成|停下 — <證據：檔案、連結或輸出>。沒有證據不算完成。"
 }

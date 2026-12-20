@@ -4,6 +4,8 @@
 - Task pack id now includes a hash of the answers (`P-<page>-r<round>-<answers>`). Before, the same page and round answered differently got the same id, so an old pack could be mistaken for a new one. Found by an outside review.
 - `test_pack.js` passes `--base` to `make_link.py`, so it also passes in a copy with no git remote (a downloaded zip).
 - README status says v0.11.
+- README: "Use it with your AI" rewritten as 3 phone-only steps, including the paste-page-data path for chat AIs that cannot run code; how to run task packs; the old "task mode is Chinese only" note now points to task packs.
+- Samples: the old-data question no longer offers "keep the old form", which contradicted the to-do item that clears it (a real-phone test answered both). All three options now back up first, then clear. Example pages and the built pages regenerated.
 
 ## 0.11 — 2026-12-20 (task pack)
 - New `task-pack/tools/make_pack.js`: builds a task pack from the confirm page's output files only (page data + reply text; also a built `.html` or a link). It checks the fingerprint, parses the reply with the page's own code, rebuilds the reply and refuses if it differs, refuses missing consent for irreversible items, and makes no pack for "misunderstood".
