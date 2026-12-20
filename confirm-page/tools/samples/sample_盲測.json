@@ -1,0 +1,51 @@
+{
+ "format": "plansign-page/1",
+ "kind": "blind",
+ "title": "報名表標題盲選",
+ "round": 1,
+ "questions": [
+  {
+   "id": "B1",
+   "short": "標題",
+   "title": "哪一個標題你最想點進去？",
+   "background": "三個標題的報名表內容完全一樣。",
+   "options": [
+    {
+     "label": "加入我們",
+     "effect": ""
+    },
+    {
+     "label": "社團新生報名",
+     "effect": ""
+    },
+    {
+     "label": "三分鐘報名",
+     "effect": ""
+    }
+   ],
+   "recommend": "三分鐘報名",
+   "confidence": "低",
+   "basis": "這欄在盲測不會顯示",
+   "allowOther": false
+  },
+  {
+   "id": "B2",
+   "short": "說明",
+   "title": "哪一句開頭說明最清楚？",
+   "options": [
+    {
+     "label": "填完會收到確認信",
+     "effect": ""
+    },
+    {
+     "label": "只有 6 題，三分鐘填完",
+     "effect": ""
+    },
+    {
+     "label": "歡迎報名，請如實填寫",
+     "effect": ""
+    }
+   ]
+  }
+ ]
+}

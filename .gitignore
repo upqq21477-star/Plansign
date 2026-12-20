@@ -1,0 +1,7 @@
+node_modules/
+confirm-page/tools/package*.json
+confirm-page/tools/evidence/*.png
+!confirm-page/tools/evidence/01_*.png
+!confirm-page/tools/evidence/03_*.png
+confirm-page/tools/evidence/lite/*.png
+confirm-page/tools/evidence/**/pack_c28*

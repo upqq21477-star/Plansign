@@ -1,0 +1,49 @@
+# Plansign
+
+**Make AI ask before it acts — and ask well. Answer on your phone.**
+
+[中文說明](README.zh-TW.md) · MIT License · Status: early (v0.10), not yet tested with outside users
+
+When an AI needs a decision from you, Plansign turns it into one page you can answer on a phone. Every question must come with **a recommendation, the reason, how sure the AI is, when the recommendation would be wrong, and what each option leads to**. Things that cannot be undone are marked red and need an explicit "I agree" each — silence is not consent. You copy back a fixed-format reply the AI can read reliably.
+
+Approved work can then be packed into **task packs**: self-contained handoffs another AI can pick up without reading the earlier chat.
+
+## Try it in 10 seconds
+
+**Open on your phone:** [live English example](https://upqq21477-star.github.io/Plansign/confirm-page/example.en.html) (nothing is sent anywhere; answers stay in the page until you copy them).
+
+<img src="docs/img/confirm-page-en.png" width="300" alt="Plansign confirm page on a phone">
+
+Or download [`confirm-page/example.en.html`](confirm-page/example.en.html) (English) or [`confirm-page/example.html`](confirm-page/example.html) (Chinese) and open it in any browser. No install, no account, no network.
+
+## What's here
+
+| Folder | What it is | Status |
+|---|---|---|
+| [`confirm-page/`](confirm-page/) | The confirm page: one offline HTML file (`plansign-confirm.html`, about 140 KB) plus its data format `plansign-page/1` | Works; tests pass in a phone-size browser |
+| [`task-pack/`](task-pack/) | Turns a confirm page plus its reply into a task pack another AI can work from (`plansign-pack/1`) | `tools/make_pack.js`, reads only the confirm page's output files |
+| [`draw-confirm/`](draw-confirm/) | Draw-confirm board: circle problems on an image or video frame, numbered notes, the AI states its understanding and feasibility (green / yellow / red) before anything is generated | Early (v2); works inside a Claude artifact, offline fallback elsewhere |
+| [`docs/`](docs/) | Why it exists and the rules learned from real failures ([English](docs/en/)) | — |
+
+## Use it with your AI
+
+1. Paste [`confirm-page/prompt.md`](confirm-page/prompt.md) into your AI's instructions. It tells the AI when to ask, how to write a page, and how to read your reply.
+2. The AI sends you a link or a file. Answer on your phone, tap **Copy reply**, paste it back.
+
+How the pieces fit: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Why not just chat?
+
+- In chat, questions arrive one at a time, get skipped, and are hard to find later.
+- Answers in free text are hard for the next AI to read correctly.
+- Spec-first tools (Spec Kit, OpenSpec) are built for engineers at a terminal. Plansign is for the person who has to decide, on a phone.
+
+## Known limits (honest list)
+
+- You still paste your reply back to the AI by hand. Opening a page is one tap if the AI sends a link (`confirm-page/tools/make_link.py`).
+- The page cannot stop an AI from overstepping. Real enforcement belongs to the tool running the AI.
+- The confirm page speaks English or Traditional Chinese (`"lang": "en"` in the page data). Task mode is still Chinese only.
+
+## License
+
+[MIT](LICENSE)

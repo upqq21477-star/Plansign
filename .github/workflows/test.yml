@@ -1,0 +1,61 @@
+name: confirm-page tests
+
+on:
+  push:
+    paths: ['confirm-page/**', 'task-pack/**', '.github/workflows/test.yml']
+  pull_request:
+    paths: ['confirm-page/**', 'task-pack/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild must be byte-identical
+        working-directory: confirm-page/tools
+        run: |
+          python3 build.py base/Plansign_v0.6.html /tmp/Plansign.html
+          cmp /tmp/Plansign.html ../Plansign.html
+          python3 build_lite.py base/Plansign_v0.6.html /tmp/plansign-confirm.html
+          cmp /tmp/plansign-confirm.html ../plansign-confirm.html
+          python3 make_page.py ../plansign-confirm.html samples/sample_6題_開工前.json /tmp/example.html
+          cmp /tmp/example.html ../example.html
+          python3 make_page.py ../plansign-confirm.html samples/sample_en_start.json /tmp/example.en.html
+          cmp /tmp/example.en.html ../example.en.html
+      - name: Page data checker
+        working-directory: confirm-page/tools
+        run: |
+          node check.js samples/*.json
+          echo '{"format":"plansign-page/1","kind":"start","title":"x","round":1,"intent":{"text":"t"},"questions":[]}' > /tmp/bad.json
+          if node check.js /tmp/bad.json; then echo 'checker accepted bad data'; exit 1; fi
+      - name: Task pack tool
+        run: |
+          node task-pack/tools/test_pack.js
+          mkdir -p /tmp/ex && node task-pack/tools/make_example.js /tmp/ex
+          cmp /tmp/ex/example-pack.json task-pack/example-pack.json
+          cmp /tmp/ex/example-handoff.md task-pack/example-handoff.md
+          cmp /tmp/ex/example-reply.txt task-pack/example-reply.txt
+      - name: Install Playwright
+        working-directory: confirm-page/tools
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run tests (full page, confirm + task mode)
+        working-directory: confirm-page/tools
+        run: node test.js ../Plansign.html /tmp/out
+      - name: Run tests (confirm-only page)
+        working-directory: confirm-page/tools
+        run: node test.js ../plansign-confirm.html /tmp/out/lite
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            /tmp/out/*.json
+            /tmp/out/lite/*.json

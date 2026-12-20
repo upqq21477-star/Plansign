@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#192540">
+<title>Plansign 0.10 · 確認頁</title>
+<style>
+:root{--bg:#f5f6fa;--fg:#191e32;--mut:#59627a;--line:#dfe3ed;--vio:#5144d8;--strong:#382cad;--soft:#eeedff;--green:#107864;--mint:#e1f5ef;--warn:#a43e2e;--redbg:#fff0eb;--shade:0 3px 10px #22245605,0 1px 3px #22245605;--nav:62px;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere;text-rendering:optimizeLegibility}
+button,textarea,input,select{font:inherit;color:inherit}
+button,summary,.tick{cursor:pointer;touch-action:manipulation}
+button,summary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.4;font-size:14px;font-weight:600;border:0;background:none;padding:9px 12px;border-radius:11px;transition:background .15s,box-shadow .15s;overflow-wrap:anywhere}
+button:disabled{opacity:.45;cursor:default}button:not(:disabled):active{transform:translateY(1px)}
+button.primary{background:var(--vio);color:#fff;box-shadow:0 3px 7px #4333a826;padding-inline:20px}
+.outline{border:1px solid #d7dce7;background:white}.soft{color:var(--strong);background:var(--soft)}
+.text{color:var(--vio);padding-inline:4px}.icon{width:44px;padding:0;flex:none}.icon svg{width:21px;height:21px}
+.danger{color:var(--warn)}button.danger.outline{border-color:#f0ccc2}
+:focus-visible{outline:3px solid #938bff;outline-offset:2px}
+svg{width:18px;height:18px;flex:none;vertical-align:middle}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{line-height:1.35;letter-spacing:-.02em}
+h1{font-size:30px}h2{font-size:23px}h3{font-size:17px}h4{font-size:15px}
+small,.small{font-size:13px;line-height:1.55;color:var(--mut)}.muted{color:var(--mut)}
+p+p{margin-top:6px}.pre{white-space:pre-wrap}.strong{font-weight:700}.green{color:var(--green)}.vio{color:var(--vio)}
+[hidden]{display:none!important}
+.stack{display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.row,.between{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}
+.row>*:not(svg),.between>*:not(svg),.grid>*,.stack>*{min-width:0}.grow{flex:1}.wrap{flex-wrap:wrap}.top{align-items:flex-start}
+.full{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sep{border-top:1px solid var(--line);margin:4px 0}
+.frame{width:min(1080px,calc(100% - 64px));margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .frame{min-height:var(--nav)}.brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:790;letter-spacing:-1px;line-height:1}.brand svg{width:33px;height:33px}.hdrtools{gap:5px}.hdrtools button{color:#434d67}
+.badge,.kind{display:inline-flex;gap:5px;align-items:center;justify-content:center;font-size:12px;font-weight:650;padding:3px 9px;line-height:1.6;letter-spacing:.01em;border-radius:7px;background:#eff1f6;color:#545f76;flex:none}
+.badge svg,.kind svg{width:14px;height:14px}
+.badge.now,.kind{color:var(--strong);background:var(--soft)}.badge.done{color:var(--green);background:var(--mint)}.badge.alert{background:var(--redbg);color:var(--warn)}
+#save{font-size:13px;color:var(--mut);margin-right:8px;display:flex;align-items:center;gap:6px}#save svg{width:15px;color:var(--green)}#save.bad{color:var(--warn)}
+.intro{padding-block:25px 13px}.intro p{color:var(--mut);margin-top:6px;max-width:800px}
+#track{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:6px 16px}
+.strip{border-radius:17px;background:white;padding:15px 22px 12px;box-shadow:var(--shade);border:1px solid var(--line)}
+.nodes{display:flex;justify-content:center}
+.stn{flex:1;position:relative;min-width:0;padding:3px 0;border-radius:12px;display:flex;flex-direction:column;gap:7px}
+.stn:before,.stn:after{content:"";position:absolute;top:22px;height:2px;width:calc(50% - 24px);background:#dfe2ed}
+.stn:before{left:0}.stn:after{right:0}.stn:first-child:before,.stn:last-child:after{display:none}
+.stn.past:after,.stn.from:before{background:#87cdbc}
+.orb{width:39px;height:39px;border-radius:50%;color:#5b6478;background:white;display:grid;place-items:center;border:1.5px solid #cdd2e0;font:650 17px/1 system-ui;position:relative;flex:none;font-variant-numeric:tabular-nums}
+.past .orb{background:var(--mint);border-color:var(--mint);color:var(--green)}
+.orb i{position:absolute;bottom:-2px;right:-3px;border-radius:50%;background:var(--green);border:2px solid white;color:#fff;width:18px;height:18px;display:grid;place-items:center}
+.orb i svg{width:12px;height:12px;stroke-width:3}.live .orb{background:var(--vio);color:white;border-color:var(--vio);box-shadow:0 0 0 4px var(--soft)}.todo .orb{border-style:dashed}
+.stn.inspected:not(.live) .orb{outline:2px solid var(--vio);outline-offset:2px}
+.stn .lab{font-size:14px;color:var(--mut);font-weight:500}.live .lab{color:var(--vio);font-weight:700}.past .lab{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(315px,1fr);gap:19px;align-items:start}
+main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}.card{border-radius:var(--r);background:#fff;border:1px solid var(--line);box-shadow:var(--shade);padding:21px}
+.focus{padding:25px 26px;gap:17px}.focus h2{font-size:25px;margin:6px 0 8px}
+.kicker{display:flex;gap:7px;align-items:center;color:var(--vio);font-size:14px;font-weight:650}.kicker svg{width:18px;height:18px}
+.why,.note,.ok,.warning{border-radius:12px;font-size:14px;line-height:1.67;padding:13px 15px;color:#3f4780;background:#f1f2ff}.why strong,.note strong,.warning strong{display:block;margin-bottom:3px}
+.why b{color:var(--strong);margin-right:4px}.why svg,.warning svg{margin-right:5px;vertical-align:-4px}
+.note{background:#f3f5f9;color:#4b566e}.ok{background:var(--mint);color:#116655}.warning{background:var(--redbg);color:#8c3725}
+.option{display:flex;flex-direction:row;gap:13px;align-items:flex-start;justify-content:flex-start;background:#fff;border:1.5px solid #d7dce7;text-align:left;padding:14px 15px;border-radius:13px;font-size:16px;line-height:1.52}
+.option .radio{display:block;flex:none;width:19px;height:19px;margin-top:3px;border:1.6px solid #b6bfd1;border-radius:50%}
+.option.sel{border-color:var(--vio);box-shadow:inset 0 0 0 1px var(--vio);background:#faf9ff}.sel .radio{border:5px solid var(--vio)}
+.option small{display:block;font-weight:400;margin-top:4px;font-size:14px}.option .kind{font-size:11px;padding:2px 7px;vertical-align:2px;margin-left:6px}
+.choices{gap:10px}.label{font-weight:650;display:block;margin:0 0 5px;font-size:14px}.field{display:block}
+input:not([type=checkbox]),textarea,select{display:block;padding:11px;background:white;min-height:46px;border:1px solid #cfd5e4;border-radius:10px;width:100%;font-size:16px}textarea{resize:vertical;line-height:1.52;min-height:80px}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--vio);margin:2px 0}
+.tick{display:flex;gap:11px;align-items:flex-start;min-height:44px;padding:10px 0;font-size:15px}
+details{border-top:1px solid var(--line)}summary{width:100%;padding:10px 0;list-style:none;justify-content:space-between;text-align:left;border-radius:0;color:#49526c}
+summary::-webkit-details-marker{display:none}summary svg{transition:transform .15s}details[open]>summary svg:last-child{transform:rotate(180deg)}
+details>.stack{padding:6px 0 12px}.pair{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;font-size:14px}
+.pair>span:first-child{color:var(--mut)}.pair>span:last-child{white-space:pre-wrap}
+.map{position:relative;isolation:isolate}.lane{display:flex;align-items:center;gap:10px;position:relative}.lane+.lane{margin-top:8px}
+.lane:before{content:"";width:14px;flex:none;height:calc(100% + 9px);border-left:1.6px solid #cbd0e0;border-bottom:1.6px solid #cbd0e0;border-radius:0 0 0 9px;align-self:flex-start;position:absolute;top:calc(-50% - 9px);left:7px;z-index:-1}
+.lane:first-child:before{top:0;height:50%}.lane{padding-left:21px}
+.job{display:flex;flex:1;text-align:left;gap:10px;padding:10px;border:1px solid var(--line);background:#fff;border-radius:11px;justify-content:flex-start;min-width:0}
+.job .jname{flex:1;min-width:0}.job .badge{font-size:11px}.job.sel{background:#f3f1ff;border-color:#c9c4ff;color:#4334be}
+.sigil{display:grid;place-items:center;flex:none;width:28px;height:28px;background:#eef0f6;border-radius:8px;color:#576076;font-size:13px;font-variant-numeric:tabular-nums}
+.job.sel .sigil{color:white;background:var(--vio)}.job .sigil.done{background:var(--mint);color:var(--green)}
+.sigil svg{width:16px}.old{background:#f7f8fb;border:1px dashed #cbd0df;padding:11px;border-radius:12px}
+.av{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--vio);background:var(--soft);flex:none}.av svg{width:19px;height:19px}
+#foot{position:fixed;inset:auto 0 0;z-index:6;border-top:1px solid var(--line);background:white;box-shadow:0 -5px 23px #20315706;padding:11px 0 calc(11px + env(safe-area-inset-bottom))}
+#foot .frame{gap:12px}#foot button{min-height:48px;font-size:15px}.mobile{display:none}
+dialog{border:0;border-radius:21px;width:min(588px,calc(100% - 28px));max-width:none;margin:auto;padding:0;box-shadow:0 18px 75px #0e164329;color:var(--fg);max-height:91vh;max-height:91dvh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#141c3b69;backdrop-filter:blur(3px)}
+#dh,#df{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 21px;border-bottom:1px solid var(--line)}
+#dh h2{font-size:20px}#dc{min-height:0;padding:19px 22px;overflow-y:auto;overscroll-behavior:contain}#df{border-top:1px solid var(--line);border-bottom:0;padding-block:14px;flex-wrap:wrap}#df:empty{display:none}
+#df button{flex:1}body:has(dialog[open]){overflow:hidden}
+.group{padding:15px;border-radius:14px;border:1px solid var(--line);background:#fff;gap:11px}.group.active{border-color:#bdb6ff;background:#fafaff}
+#toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 17px;max-width:94%;width:max-content;border-radius:13px;background:#1d233c;color:white;box-shadow:var(--shade);z-index:9;font-size:14px}
+#err{background:#ffefe6;color:#952d1b;flex:none;padding:10px 22px;font-size:14px}
+.menu{display:grid;gap:4px}.menu button{justify-content:flex-start;font-size:15px;min-height:51px}.menu svg{color:var(--vio);margin-right:5px}
+.receipt{font:14px/1.65 system-ui,sans-serif;min-height:240px;white-space:pre-wrap}.timeline{border-left:2px solid #e0e2ee;padding-left:16px;position:relative}.timeline:before{content:"";position:absolute;top:6px;left:-5px;width:8px;height:8px;background:#857be2;border-radius:50%}
+@media(hover:hover){button:not(:disabled):hover{background:#eef0f7}button.primary:not(:disabled):hover{background:var(--strong)}button.option:hover,.job:hover{background:#f8f8ff;border-color:#988df3}.text:hover,summary:hover{color:var(--strong)}}
+@media(max-width:805px){
+.frame{width:min(610px,calc(100% - 32px))}.grid{grid-template-columns:minmax(0,1fr);gap:14px}.desktop{display:none!important}.mobile{display:inline-flex}
+:root{--nav:54px;--r:16px}header .frame{width:calc(100% - 24px)}.brand{font-size:20px;gap:6px}.brand svg{width:29px;height:29px}
+.hdrtools{gap:0}.hdrtools button{font-size:0;padding:0;width:44px;gap:0}.hdrtools button svg{width:20px;height:20px}
+#save{font-size:12px;margin-right:4px;gap:3px}h1{font-size:25px}h2{font-size:21px}.intro{padding-block:16px 6px}.intro p{font-size:14px;margin-top:4px}
+.strip{padding:10px 4px 7px;border-radius:14px}.stn{gap:5px}.stn .lab{font-size:12px}.orb{width:33px;height:33px;font-size:15px}.stn:before,.stn:after{top:19px;width:calc(50% - 19px)}#track{padding:6px 0 11px}
+.card,.focus{padding:16px;gap:13px}.focus h2{font-size:21px}.option{padding:12px;gap:10px;font-size:15px}.option small{font-size:13px}.why,.note,.ok,.warning{padding:11px 12px}
+#foot .frame{gap:8px}#foot .frame>button{padding-inline:10px;flex:1}#foot .frame>.primary{flex:1.3}#foot button{font-size:14px}
+dialog{width:100%;margin:auto 0 0;border-radius:21px 21px 0 0;max-height:92vh;max-height:92dvh}#dh,#df{padding:9px 16px}#df{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#dc{padding:16px 16px calc(18px + env(safe-area-inset-bottom))}#dh h2{font-size:19px}#dh:before{content:"";position:absolute;left:calc(50% - 18px);top:6px;height:4px;width:36px;background:var(--line);border-radius:6px}
+.pair{grid-template-columns:66px minmax(0,1fr);gap:7px}.group{padding:12px}.group .job{padding:10px 7px}
+}
+@media(max-width:365px){.frame{width:calc(100% - 20px)}#save svg{display:none}.intro p{font-size:13px}.card{padding:13px}.stn .lab{font-size:11px}.job{gap:6px;padding:9px 7px}.job .badge{padding-inline:5px}#foot button{font-size:13px}.hdrtools button{width:44px}#save{font-size:11px}header .frame{width:calc(100% - 12px);gap:1px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.focus h2{margin:3px 0 0}
+.focus>div:first-child{margin-bottom:-5px}
+.intro .text{flex-shrink:0}
+#dh .icon{flex-shrink:0}
+button.text{min-width:44px}
+button.job{min-height:48px}
+input,textarea,select,summary,button{scroll-margin-top:128px;scroll-margin-bottom:94px}
+dialog :is(input,textarea,select,summary,button){scroll-margin:10px}
+.trace{display:grid;gap:0}
+.trace .stagebox{padding:0 0 16px 30px;position:relative}
+.trace .stagebox:before{content:"";position:absolute;top:23px;bottom:-24px;left:10px;width:2px;background:#d9ddeb}
+.trace .stagebox:last-child:before{display:none}
+.trace .stagebox.done:before{background:#96d7c6}
+.stagebox:after{content:"";display:block;position:absolute;left:5px;top:19px;width:8px;height:8px;border-radius:50%;background:white;border:2px solid #b5bdcf;box-shadow:0 0 0 3px white}
+.stagebox.done:after{background:#107864;border-color:#107864}
+.stagebox.live:after{background:#5144d8;border-color:#5144d8;box-shadow:0 0 0 4px #eeedff}
+.stagebox .between{gap:4px}
+.stagebox .group .job{padding:9px 6px}
+.stagebox .group{padding:11px}
+.stagebox .lane{padding-left:15px}
+.stagebox .lane:before{left:3px;width:12px}
+.stagebox .job{gap:6px}
+.stagebox .job .badge{padding-inline:4px}
+@media(max-width:805px){
+.focus{gap:12px}.focus h2{margin:4px 0 0}.intro{padding-top:12px}.option{font-size:15px;padding:12px 11px}
+#track{padding-bottom:8px}.quick{margin-block:-3px}.quick .badge{font-size:11px}
+}
+.intent{border-left:3px solid var(--vio);padding:0 0 1px 13px;margin:7px 0 5px}
+.intent .between{min-height:32px;max-width:790px;gap:4px}
+.intent .between b{font-size:15px;color:var(--strong)}
+.intent .between button{margin-block:-5px;padding-block:6px;font-size:14px}
+.intro .intent p{color:var(--fg);margin:1px 0;font-size:15px;line-height:1.55}
+.intro .intent .motive{color:var(--mut);font-size:14px;margin-top:2px}
+.intent.blocked{border-color:var(--warn)}.intent .warning{margin-top:9px}
+.advice{background:#f6f6ff;border:1px solid #e5e3fa;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:11px;font-size:15px;line-height:1.55}
+.advice>div>b,.advice .row b{font-size:14px;color:#363960}
+.advice p{margin-top:3px}.basis{font-size:13px;color:#535d78;margin-top:3px}
+.advice .rec{display:flex;align-items:flex-start;gap:6px;color:var(--strong);padding-bottom:10px;border-bottom:1px solid #dedff1}
+.advice .rec b{flex:none;color:inherit;font-size:15px}
+.rec svg{margin-top:2px}.rec strong{font-weight:650}
+.illustrations{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+figure{margin:0;min-width:0}figcaption{font-size:13px;color:#4a546f;line-height:1.55;margin-top:5px}
+figcaption b{margin-right:8px;color:var(--strong);font-weight:650}
+.thumb{width:100%;padding:0;border-radius:11px;overflow:hidden;background:#f5f6fb;cursor:zoom-in;border:1px solid var(--line)}
+.thumb img,.enlarged{max-width:100%;width:100%;height:auto;display:block;object-fit:contain}
+.thumb img{max-height:246px}.enlarged{border-radius:9px}
+.photoTools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.photoTools .text{font-weight:550;font-size:14px}
+#photo{padding:9px;min-width:0;max-width:100%;font-size:14px}
+#riskNotice{gap:7px}#riskNotice .pair>span:first-child{color:#88361f}
+@media(max-width:805px){.intent{margin:3px 0;padding-left:10px}.advice{padding:12px;gap:9px;font-size:14px}.intro .intent p{font-size:14px}.intro .intent .motive{font-size:13px}.focus .photoTools{gap:7px}.advice .rec{padding-bottom:9px}}
+@media(max-width:365px){.advice{padding:10px}.intent .between b{font-size:14px}}
+/* Reading order: intent, progress, review, decision. */
+:root{--bg:#f3f5fa;--fg:#17223b;--mut:#54627a;--line:#dce2ee;--soft:#eeefff;--vio:#4b49cf;--strong:#3936b5;--green:#087e70;--mint:#e1f5ef;--r:17px;--shade:0 2px 4px #1b315006;--nav:60px}
+body{font-family:system-ui,"Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.004em;line-break:strict}
+header{background:#192540;color:#fff;border:0}
+.brand{letter-spacing:-.7px}.brand svg rect{fill:#7069f8}.brand svg{height:32px;width:32px}
+.hdrtools button{color:#edf0ff}#save{color:#d0d9eb;font-weight:500;margin-right:12px}#save svg{color:#78dfc8}
+#save.bad,#save.bad svg{color:#ffbd9f}
+header button:focus-visible{outline-color:#9bdbcd}
+header .hdrtools button:hover{background:#ffffff16}
+body :focus-visible{outline-width:2px;outline-offset:2px}
+h1,h2,h3{font-weight:710;letter-spacing:-.015em}
+h1{font-size:28px}.intro{padding:20px 0 8px}.intro .badge{background:#e4e8f1;color:#506079}
+.intro>.between>.text{font-weight:600}.intent{border:0;border-left:3px solid #8785ea;padding:1px 0 1px 15px;margin:9px 0 7px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;position:relative;align-items:center;padding-right:130px}
+.intent .between{min-height:0}.intent .between b{font-size:15px;line-height:1.55;color:#394570}
+.intent .between button{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;color:#5c6481;font-weight:530}
+.intent .between button svg{width:15px;height:15px}.intro .intent p{margin:0}
+.intro .intent .motive{grid-column:2;margin-top:0}.intro .intent.blocked{border-color:#c84c24}
+.intent .warning{grid-column:1/-1;margin:4px 0 0}
+.strip{padding:12px 20px 9px;border-radius:15px;border-color:#dfe4ef}
+#track{padding:6px 0 17px}.stn{gap:6px}.stn .lab{font-size:13px;font-weight:530}
+.stn.live .orb{box-shadow:0 0 0 4px #ebebff}
+.stn.past .orb{color:#056c60;background:#ddf4ed;border-color:#ddf4ed}.orb i{background:#087e70}
+.stn:before,.stn:after{height:2px}.stn:after{background:#e4e7f1}.orb{font-family:inherit;font-weight:670}
+.live .lab{font-weight:740}
+.grid{grid-template-columns:minmax(0,1.72fr) minmax(314px,1fr);gap:16px 21px;grid-template-areas:"focus ai" "focus aside";grid-template-rows:max-content 1fr}
+.grid:not(:has(.aiList)){grid-template-areas:"focus aside";grid-template-rows:auto}
+.grid .focus{grid-area:focus}.grid aside{grid-area:aside;gap:16px}
+.card,.aiList{border:1px solid var(--line);box-shadow:var(--shade)}
+.aiList{grid-area:ai;border-radius:var(--r);background:#fff;align-self:start}
+.aiList summary,.related summary{display:flex;justify-content:flex-start;align-items:center;gap:10px;font-weight:620;line-height:1.5;color:#2f405e}
+.aiList summary{padding:15px 20px;min-height:56px;font-size:15px;border-radius:inherit}
+.aiList summary>svg:first-child{color:var(--vio);width:19px;height:19px}
+.aiList summary>svg:last-child,.related summary>svg{margin-left:auto;color:#6b7893}
+.aiList .badge,.related .badge{font-size:12px;line-height:1.6;white-space:nowrap;padding:2px 8px;border-radius:8px;background:#eef1f7;color:#485673;font-variant-numeric:tabular-nums}
+.aiList.attention{background:#fffaf6;border-color:#e9b69d}
+.aiList.attention summary,.aiList.attention summary>svg:first-child{color:#a13921}
+.aiList .alert{color:#9c321a;background:#ffe5d5}
+.aiList>.autoBody{padding:0 20px 16px;gap:12px}
+.decisionItem{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-top:15px;border-top:1px solid var(--line)}
+.decisionItem h3{font-size:16px;line-height:1.55}
+.decisionItem>.outline{justify-self:start;color:var(--strong)}
+.decisionItem .pair,.changeNote .pair{grid-template-columns:72px minmax(0,1fr);gap:8px}
+.decisionItem .pair>span:first-child{font-weight:560}
+.decisionItem .row{gap:7px}
+.aiList summary,.decisionItem,.related,.focus,.intent{scroll-margin-top:145px;scroll-margin-bottom:100px}
+.changeNote,.diff,.changeHead{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;background:#f1f3f8;border-radius:11px}
+.changeNote{background:#fff1e8;color:#7c361d}.changeNote .pair>span:first-child{color:#874727}
+.diff .pair:last-child{color:#006e61;font-weight:600}
+.focus{padding:24px 28px;gap:17px}
+.focusHead{min-height:26px}.focusHead .row{gap:9px;flex-shrink:0}
+.focus .kicker{font-size:14px;font-weight:650;gap:8px;color:#4b5792}
+.stepCode{font-size:13px;font-variant-numeric:tabular-nums;font-weight:730;line-height:24px;padding:0 8px;color:#423dc5;background:#eeedff;border-radius:7px}
+.focus h2{font-size:25px;line-height:1.42;letter-spacing:-.02em;margin:1px 0 0}
+.focusHead .badge.now{background:#f0f1fd;color:#4d48c5}
+.advice{padding:0;border:0;border-radius:0;background:transparent;gap:16px;line-height:1.66;grid-template-columns:1fr 1fr}
+.advice .rec,.advice .reasonRow{grid-column:1/-1}
+.advice .rec{background:#f0efff;color:#2f3086;padding:13px 16px;border:0;border-radius:12px;gap:9px;line-height:1.55}
+.advice .rec b{font-size:15px;color:var(--vio)}
+.advice .rec strong{font-size:16px;font-weight:670}
+.rec svg{color:#5651db;height:20px;width:20px;margin-top:2px}
+.advice .reasonRow,.advice .effectRow,.advice .unlessRow{padding:0 2px}
+.advice .effectRow,.advice .unlessRow{padding-top:12px;border-top:1px solid #e4e8f2}
+.advice .row b,.advice>div>b{color:#1d2946;font-size:15px;font-weight:680}
+.advice p{margin:4px 0 0;color:#36435c}
+.advice .basis{margin-top:5px;font-size:13px;color:#576782}
+.advice .badge{font-size:12px;line-height:1.55;background:#fff2d6;color:#87500d;font-weight:600;padding:2px 9px}
+.advice .badge.now{background:var(--soft);color:var(--strong)}
+.advice .effectRow b{color:#067464}.advice .unlessRow b{color:#93501c}
+.illustrations{gap:14px}.thumb{background:#f4f6fa;border:1px solid #e5e9f3}
+figcaption{margin-top:6px}.option{font-weight:630;border-color:#d9dfeb}
+.option.sel{background:#f6f6ff;border-color:var(--vio)}
+.option small{font-size:14px;color:#4c5971}.option .kind{background:#ecebff;font-size:12px}
+summary{min-height:48px;font-size:15px}
+.referenceGroup{display:grid;gap:8px}
+.referenceGroup h4{color:#344160;font-size:14px}
+.reference{padding:12px 14px;background:#f5f7fa;border-radius:10px;display:grid;gap:6px}
+.reference.quote{border-left:3px solid #8d91d7;background:#f5f5ff;border-radius:0 10px 10px 0}
+.refText{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:3;line-height:1.75}
+.focus>details+details{margin-top:-13px}.focus .photoTools{border-top:1px solid var(--line);margin-top:-12px;padding-top:6px;gap:15px}
+.photoTools button{color:#48577a}.quick{white-space:nowrap}
+aside .card{padding:19px}
+#foot{box-shadow:0 -6px 24px #1c284506}#foot .outline{color:#354468;border-color:#ccd4e3}
+#foot .primary{box-shadow:0 2px 4px #30297918}
+button.primary{background:#4846cf}
+dialog{border-radius:19px}.badge{font-weight:600}
+#toast{bottom:calc(83px + env(safe-area-inset-bottom))}
+@media(max-width:805px){
+ :root{--nav:52px;--r:15px}
+ .frame{width:min(610px,calc(100% - 28px))}header .frame{width:calc(100% - 26px)}
+ .brand{font-size:20px;gap:7px}.brand svg{width:28px;height:28px}#save{margin-right:5px}
+ .intro{padding:9px 1px 3px}.intro h1{font-size:23px}.intro>.between>.text{font-size:14px;color:#4546bd}
+ .intent{padding:0 0 0 11px;margin:4px 0;display:block}
+ .intent .between{min-height:24px;margin:0 0 2px}
+ .intent .between button{top:-10px;transform:none;font-size:13px}
+ .intent .between b{font-size:14px}.intro .intent p{font-size:14px;line-height:1.55}
+ .intro .intent .motive{font-size:13px;margin-top:2px}
+ #track{padding:6px 0 9px}.strip{padding:8px 4px 6px;border-radius:14px}
+ .orb{width:30px;height:30px;font-size:14px}.orb i{width:15px;height:15px;right:-3px;bottom:-2px}.orb i svg{width:10px}
+ .stn{gap:4px}.stn .lab{font-size:12px}.stn:before,.stn:after{width:calc(50% - 18px);top:17px}
+ .grid,.grid:not(:has(.aiList)){display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .aiList{align-self:stretch;border-radius:13px}
+ .aiList summary{padding:10px 15px;min-height:48px;font-size:14px;gap:9px}
+ .aiList>.autoBody{padding:0 15px 14px}.aiList summary>svg:first-child{width:18px;height:18px}
+ .focus{padding:16px 17px;gap:14px}.focusHead{margin-top:-7px;margin-bottom:-9px!important}
+ .focus .kicker{font-size:14px;gap:7px}
+ .focus .quick{margin:0;gap:4px;font-size:13px;padding-inline:2px}
+ .focus .quick svg{width:14px;height:14px}
+ .focus h2{font-size:22px;line-height:1.4;margin:1px 0 0}
+ .advice{grid-template-columns:minmax(0,1fr);gap:12px;font-size:15px;line-height:1.57}
+ .advice .rec{padding:11px 12px;gap:7px;border-radius:11px}
+ .advice .rec strong,.advice .rec b{font-size:15px}
+ .advice .rec svg{height:18px;width:18px}
+ .advice .effectRow,.advice .unlessRow{padding-top:0;border:0}
+ .advice p{margin:2px 0 0}.basis{line-height:1.55}
+ .advice .row b,.advice>div>b{font-size:14px}
+ .advice .basis{margin-top:3px}.advice .badge{font-size:12px}
+ #foot .frame{gap:10px}#foot .frame>button{flex:1}#foot .frame>button.primary{flex:1.55}
+ #foot{padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+ dialog{border-radius:21px 21px 0 0}#df button{min-height:46px}
+ .related summary{gap:6px;font-size:14px}
+ .option small{font-size:14px}
+ .aiList summary,.decisionItem,.related,.focus,.intent{scroll-margin-top:96px}
+ .focus>details+details{margin-top:-11px}
+ .focus .photoTools{margin-top:-10px;gap:10px}
+}
+@media(max-width:365px){
+ .frame{width:calc(100% - 20px)}header .frame{width:calc(100% - 14px)}#save{margin-right:1px}
+ .focus{padding:14px 13px}.focus h2{font-size:20px}.intro .intent .motive{font-size:13px}
+ .aiList summary{padding-inline:12px;gap:6px}.focusHead .row{gap:5px}.focus .kicker{font-size:13px;gap:5px}
+ .stepCode{font-size:12px;padding:0 6px}.advice .rec{padding:10px;gap:5px}
+ .focus .quick svg:first-child{display:none}.stn .lab{font-size:11px}
+ .related summary{gap:4px}.related .badge{padding:2px 5px}.related summary>svg{width:16px}
+ .intent .between button{padding-right:1px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .option,.stn .orb{transition:background .15s,border-color .15s,box-shadow .15s}
+ dialog[open]{animation:enter .14s ease-out}
+ @keyframes enter{from{transform:translateY(5px);opacity:.5}to{transform:translateY(0);opacity:1}}
+}
+
+.intent p,.focus h2,.advice p,.advice .basis,.aiList .pair>span:last-child,.diff .pair>span:last-child,.warning p,.option small,.decisionItem h3,.reference .refText{text-wrap:balance}
+.reference.quote .refText{text-wrap:wrap}
+.aiList{scroll-margin-top:145px}
+.aiList[open]>summary>svg:last-child,.related[open]>summary>svg{transform:rotate(180deg)}
+@media(max-width:805px){
+ .aiList{scroll-margin-top:96px}
+ .advice .basis{line-height:1.6}
+ .intent .between b{padding-right:106px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.advice .phrase{display:inline-block;max-width:100%;vertical-align:baseline;overflow-wrap:anywhere}
+/* v0.4　任務限制、重大問題與逐條核對 */
+.grid:has(.sideNotes){grid-template-areas:"focus ai" "focus aside";grid-template-rows:max-content 1fr}
+.sideNotes{grid-area:ai;align-self:start;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--shade);overflow:hidden;scroll-margin-top:145px}
+.sideNotes .aiList{grid-area:auto;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+.sideNotes .aiList.attention{background:#fffaf6}
+.rulesRow{width:100%;min-height:56px;justify-content:flex-start;gap:10px;padding:15px 20px;border-radius:0;font-size:15px;font-weight:620;color:#2f405e;text-align:left;line-height:1.5}
+.rulesRow>svg:first-child{color:var(--vio);width:19px;height:19px}.rulesRow>svg:last-child{margin-left:auto;color:#6b7893}
+.rulesRow .rl{flex:none}.rulesRow .rv{flex:1;min-width:0;font-weight:500;color:#485673;font-size:14px}
+.rulesRow.attention{background:#fff4ec;color:#a13921}.rulesRow.attention>svg:first-child,.rulesRow.attention .rv{color:#a13921}
+.ruleSet{display:grid;gap:8px}.rule{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px;background:#fff}
+.ruleText{font-weight:600;line-height:1.5}.ruleText b,.checkRow h4 b,.checkRow.folded b{color:var(--strong);margin-right:8px;font-variant-numeric:tabular-nums}
+.ruleEdit h4{margin-top:6px}.acts{border:0;padding:0;margin:0;display:grid;gap:4px;min-width:0}.acts legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
+.eventCard.open{border-color:#e9b69d;background:#fffaf6}.eventCard.violated,.checkRow.violated{border-color:#d8553a;background:#fff3ef}
+.violatedNote{background:#ffe3da;color:#8f2412}.vio2{color:#8f2412;font-weight:600}
+.eventBody>div{display:grid;gap:3px}.eventBody small{font-weight:650;color:#485673}
+.checks{border-top:1px solid var(--line);padding-top:14px}
+.checkRow{scroll-margin-top:12px}
+.checkRow.folded{display:flex;align-items:center;gap:9px;border:1px solid #c5e6dc;background:#f2fbf8;border-radius:12px;padding:4px 6px 4px 12px;font-size:14px;line-height:1.5}
+.okmark{color:var(--green);display:inline-flex}.evi{margin:0}.evi+.evi{margin-top:6px}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vbtn{min-height:46px;border:1.5px solid #d7dce7;background:#fff;border-radius:11px;padding:8px 4px}
+.vbtn.sel.yes{border-color:var(--green);background:var(--mint);color:#0d6354}
+.vbtn.sel.unsure{border-color:#d9963a;background:#fff2d6;color:#87500d}
+.vbtn.sel.no{border-color:#d8553a;background:#ffe3da;color:#8f2412}
+.compare{border-top:1px dashed #e3b3a4;margin-top:9px;padding-top:9px;gap:7px}
+.rulesPreview{background:#fafaff;border-color:#cfcaff}
+@media(max-width:805px){.rulesRow{min-height:48px;padding:10px 15px;font-size:14px;gap:9px}.rulesRow .rv{font-size:13px}.sideNotes{border-radius:13px;scroll-margin-top:96px;align-self:stretch}#df{flex-wrap:wrap}}
+@media(max-width:365px){.rulesRow{padding-inline:12px;gap:6px}.verdicts{gap:5px}.vbtn{font-size:13px}}
+/* v0.5　整批回報、驗收總表、下一包預覽與介面調整
+   色彩角色：深藍抬頭、靛＝可操作或待核對、青綠＝已完成或已核可、橘＝待補或暫停、紅＝違反或硬錯誤。
+   每個狀態都另有文字，不只靠顏色。 */
+:root{--vio:#4644c9;--strong:#3532a8;--green:#076e60;--warn:#a43e2e;--amber:#934017;--amberbg:#fff1e3;--soft:#eeeeff;--mint:#e0f3ee;--redbg:#fdeeea}
+button.primary{background:var(--vio)}
+.stn.live .orb,.live .orb{background:var(--vio);border-color:var(--vio)}
+.badge.wait{background:var(--amberbg);color:var(--amber)}
+.badge.alert{background:var(--redbg);color:var(--warn)}
+.badge.done{background:var(--mint);color:var(--green)}
+.warning{background:var(--redbg);color:#8a3222}
+.caution{border-radius:12px;font-size:14px;line-height:1.67;padding:12px 14px;background:var(--amberbg);color:#7a340f}
+.caution b,.warning b{font-weight:680}.caution svg{margin-right:6px;vertical-align:-4px}
+.caution.between{gap:8px}.caution.between .text{color:var(--amber);flex:none}
+.advice .basis{font-size:14px}
+.focus .two .primary{background:var(--soft);color:var(--strong);box-shadow:none}
+.intro>.between>.text{flex:none;white-space:nowrap}
+/* 三個整頁畫面共用 */
+.viewHead{padding:6px 0 2px}.viewHead .row{gap:2px}.viewHead .icon{margin-left:-11px;color:#2c3a58}
+.viewHead h1{font-size:24px;outline:0}
+.crumb{color:var(--mut);font-size:14px;margin-top:0;padding-left:1px}.crumb i{font-style:normal;margin:0 6px}
+.unsaved{margin-top:10px;display:grid;gap:8px}.unsaved .outline{justify-self:start}
+body[data-view] #track:empty{display:none}
+body[data-view] #track{position:static}
+body[data-view] main{padding-top:10px}
+.vgrid{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,1.72fr);gap:16px 21px;align-items:start}
+body[data-view=next] .vgrid{grid-template-columns:minmax(0,1.72fr) minmax(290px,1fr)}
+.vside,.vmain{gap:12px}
+.sumCard{padding:18px 20px 16px}.sumCard h2{font-size:21px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pendNote{color:var(--amber);font-weight:650;font-size:14px;flex:none}
+.segbar{display:flex;gap:4px;margin:13px 0 11px}.segbar i{flex:1;height:6px;border-radius:3px;background:#e2e6ef}
+.segbar .done{background:var(--green)}.segbar .lack,.segbar .b-lack{background:#c4712a}.segbar .check,.segbar .b-ok{background:var(--vio)}
+.segbar .issue,.segbar .b-error,.segbar .b-stop{background:var(--warn)}.segbar .now{background:#aab3c8}
+.counts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.counts .c-ok{color:var(--vio);font-weight:650}.counts .c-lack{color:var(--amber);font-weight:650}.counts .c-error,.counts .c-stop{color:var(--warn);font-weight:650}
+.sumCard small{display:block;margin-top:8px}.sumCard .caution{margin-top:12px}
+.blockCard{display:grid;gap:6px}.blockCard .outline{justify-self:start;margin-top:4px;background:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tab{min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:600;color:#3b4863;padding-inline:6px;font-variant-numeric:tabular-nums}
+.tab[aria-pressed=true]{background:#192540;border-color:#192540;color:#fff}
+.rowCard{padding:6px 18px 16px;display:block}
+.rowHead{width:100%;justify-content:flex-start;gap:10px;padding:8px 0;min-height:48px;font-size:16px;font-weight:680;text-align:left;border-radius:10px;color:var(--fg)}
+.rowHead.static{display:flex;align-items:center;line-height:1.4}
+.rowHead .jname{flex:1;min-width:0}.rowHead>svg{color:#6b7893}
+.rowHead .sigil{min-width:30px;width:auto;padding:0 6px;font-weight:650}
+.rowBody{color:#4b5871;font-size:14px;line-height:1.6}
+.rowMsg{margin-top:2px}.rowMsg+.rowMsg{margin-top:8px}.rowMsg p{margin-top:2px}.rowMsg .outline{margin-top:8px;background:#fff}
+.rowActs{border-top:1px solid var(--line);margin-top:12px;display:grid}
+.rowAct{justify-content:flex-start;color:var(--vio);padding:0;min-height:46px;font-size:14px;width:100%;border-radius:8px;gap:9px}
+.rowAct svg:last-child{margin-left:auto;color:#6b7893}.rowAct+.rowAct{border-top:1px solid var(--line);border-radius:0}
+.rowActs .rowAct:last-child{margin-bottom:-12px}
+.rowMore{border-top:1px solid var(--line);margin-top:12px}.rowMore summary{color:var(--vio);font-size:14px;font-weight:650;min-height:46px;padding:0}
+.rowCard .rowMore{margin-bottom:-12px}.rowMore>.stack{padding:2px 0 14px}
+.emptyCard{display:grid;gap:4px;justify-items:start}.emptyCard .text{margin-left:-4px}
+.footNote{color:var(--mut);font-size:14px;padding:4px 2px}
+.lockNote{display:flex;gap:11px;align-items:flex-start;color:var(--mut);font-size:14px;line-height:1.6;padding:8px 4px}
+.lockNote svg{margin-top:2px;color:#6b7893}.lockNote b{color:#2f3c5a;font-weight:650}
+.lockNote.card{padding:14px 18px;box-shadow:none}
+.nextCard{padding:20px 22px;gap:14px}.nextCard h2{font-size:24px}.nextCard .lead{color:#36435c;margin-top:6px}
+.nextCard .stepCode{background:var(--soft)}
+.facts{display:grid;gap:9px;border-top:1px solid var(--line);padding-top:14px}.facts .pair{grid-template-columns:76px minmax(0,1fr)}
+.nextCard .rowMore{margin:0 0 -8px}
+.statusCard{background:var(--soft);border-radius:14px;padding:14px 18px;color:#343a78;font-size:15px}
+.statusCard b{display:flex;align-items:center;gap:9px;color:var(--strong);font-weight:680}.statusCard p{margin-top:4px}
+.statusCard.done{background:var(--mint);color:#0d5a4e}.statusCard.done b{color:var(--green)}
+@media(max-width:805px){
+ .vgrid,body[data-view=next] .vgrid{display:flex;flex-direction:column;align-items:stretch;gap:11px}
+ .vside,.vmain{gap:11px}
+ .viewHead h1{font-size:23px}.sumCard{padding:16px 17px 14px}.sumCard h2{font-size:20px}
+ .rowCard{padding:5px 16px 14px}.nextCard{padding:17px}.nextCard h2{font-size:22px}
+ .lockNote.card{padding:13px 16px}.statusCard{padding:13px 16px}
+ body[data-view] main{padding-top:8px}
+}
+@media(max-width:365px){
+ .tabs{gap:5px}.tab{font-size:13px;padding-inline:2px}.rowCard{padding-inline:13px}.rowHead{gap:7px;font-size:15px}
+ .counts{gap:4px 12px}.facts .pair{grid-template-columns:66px minmax(0,1fr)}
+}
+/* 第一屏：現在狀況列與收合 */
+.nowBar{width:100%;justify-content:flex-start;text-align:left;gap:11px;padding:10px 10px 10px 12px;margin:10px 0 2px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--vio);border-radius:12px;min-height:60px;box-shadow:0 1px 2px rgba(20,30,60,.05)}
+.nowBar .nowIc{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#eeedff;color:var(--vio)}
+.nowBar .nowIc svg{width:18px;height:18px}
+.nowBar .nowTx{flex:1;min-width:0;display:grid;gap:1px}
+.nowBar b{font-size:16px;line-height:1.4;color:#17233f;font-weight:700}
+.nowBar b i{font-style:normal;font-size:12px;font-weight:700;color:var(--vio);background:#eeedff;border-radius:6px;padding:1px 6px;margin-right:7px;vertical-align:2px}
+.nowBar small{font-size:13px;color:#566380;font-weight:500;line-height:1.45}
+.nowBar .nowGo{flex:none;display:inline-flex;align-items:center;font-size:13px;color:#4a5876;font-weight:600}
+.nowBar .nowGo svg{width:16px;height:16px}
+.nowBar.wait{border-left-color:#5b6b8c}.nowBar.wait .nowIc,.nowBar.wait b i{background:#e9edf5;color:#43536f}
+.nowBar.stop{border-left-color:#a43e2e}.nowBar.stop .nowIc,.nowBar.stop b i{background:#fde9e4;color:#a43e2e}
+.nowBar.done{border-left-color:var(--green)}.nowBar.done .nowIc,.nowBar.done b i{background:#e0f3ef;color:var(--green)}
+.advice .whyMore{grid-column:1/-1;border-top:0}
+.advice .whyMore>summary{justify-content:flex-start;gap:9px;padding:2px;min-height:44px;color:#2f405e;font-size:15px}
+.advice .whyMore>summary>b{font-size:15px;color:#1d2946;font-weight:680}
+.advice .whyMore>summary>svg{margin-left:auto;color:#6b7893}
+.whyBody{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:4px 0 6px}
+.whyBody .reasonRow{grid-column:1/-1}
+.whyBody>div>b{color:#1d2946;font-size:15px;font-weight:680}
+.whyBody .reasonRow p{margin-top:0}
+details.sideFold{padding:0}
+.sideFold>summary{justify-content:flex-start;gap:10px;padding:14px 18px;min-height:56px;border-radius:inherit}
+.sideFold>summary h3{margin:0}
+.sideFold>summary small{margin-left:auto;color:#566380;font-size:13px;font-weight:500;white-space:nowrap}
+.sideFold>summary>svg{flex:none;color:#6b7893}
+.sideFold>summary .av svg{transform:none!important}
+.sideFold>.stack{padding:2px 18px 18px}
+.sideActs{gap:4px 10px}
+@media(max-width:805px){.whyBody{grid-template-columns:1fr;gap:10px}.sideFold>summary{padding:10px 14px;min-height:52px}.sideFold>.stack{padding:0 14px 14px}.nowBar b{font-size:15px}}
+@media(max-width:365px){.nowBar{gap:8px;padding-left:9px}.nowBar .nowGo{font-size:0}.nowBar small{font-size:12px}}
+/* 0.6 • 決定與說明分層，內容不截字 */
+:root{--bg:#f3f5fa;--vio:#4541c4;--line:#dce2ed;--r:15px;--fg:#172440}
+.version{font-size:12px;letter-spacing:.015em;font-weight:600;line-height:1.6;color:#e3e5ff;background:#354364;border-radius:6px;padding:0 6px}
+.taskLine{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.taskLine>.row:first-child{min-width:0;flex:1 1 auto}.taskLine .badge{flex:none}
+.taskLine h1{min-width:0}.goalActions{gap:8px;flex:none}
+.goalActions button{min-width:44px;gap:4px;font-size:13px;padding:6px;color:#455574}
+.goalActions svg{width:15px;height:15px}
+.goalActions [aria-expanded=true] svg{transform:rotate(180deg)}
+.goalActions .danger{color:var(--warn)}
+#goalInfo{display:block;padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin:0 0 9px}
+#goalInfo .motive{margin-top:4px}
+.nowBar{margin:0;padding:11px 14px;min-height:58px;border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;border-bottom:0;box-shadow:none}
+.nowBar.stop{background:#fff6f3}.nowBar.stop b{color:#902e19}
+.nowBar .nowGo{color:var(--strong)}.nowBar .nowIc{border-radius:10px}
+.nowBar .nowTx{gap:3px}
+body:not([data-view]) .intro{padding-bottom:0}
+#track{position:static;padding:0 0 10px}
+#track .strip{padding:0 8px 4px;border-radius:0 0 var(--r) var(--r);box-shadow:none;border-top:0}
+body[data-view=next] #track .strip{padding:3px 8px;border-radius:var(--r);border:1px solid var(--line)}
+#track .stn{min-height:44px;gap:6px;flex-direction:row;padding:0}
+#track .orb{height:26px;width:26px;font-size:13px;flex:none}
+#track .orb i{width:13px;height:13px;bottom:-1px;right:-3px}#track .orb i svg{width:10px}
+#track .stn:after,#track .stn:before{display:none}
+.grid .focus{gap:12px}
+.focusHead .row{flex:none}
+.focus .decision{gap:7px}
+.decision .advice{display:block;border:1px solid #d8d9f9;background:#f5f5ff;border-radius:12px;overflow:visible;padding:0}
+.decision .option,.decision .advice .option.rec{width:100%;display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:12px 13px;background:#fff;font-size:15px;line-height:1.5;color:var(--fg);font-weight:610;border-radius:11px}
+.decision .advice .option.rec{background:transparent;border:0;color:#2f3186}
+.decision .option .optLabel{flex:1;min-width:0}
+.decision .option .radio{margin-top:2px}
+.decision .option .kind{color:#3936a8;background:#e6e6ff;vertical-align:1px}
+.decision .option:not(.sel) small{display:none}
+.decision .option small{font-size:14px;font-weight:450;color:#394b67}
+.decision .option.sel,.decision .advice .option.rec.sel{box-shadow:inset 0 0 0 2px var(--vio);background:#f2f1ff;border-color:transparent}
+.decision .advice .whyMore{margin:0 12px;border-top:1px solid #dddff5}
+.decision .advice .whyMore summary{min-height:44px;gap:6px;padding:3px 0}
+.decision .advice .whyMore summary b{font-size:13px;color:#454977;font-weight:550}
+.decision .advice .whyMore summary svg{width:16px}
+.decision .advice .whyMore .badge{margin-left:auto;flex:none}
+.decision .whyBody{grid-template-columns:minmax(0,1fr);padding:5px 0 14px;gap:10px}
+.compareChoices{display:grid;gap:7px}.compareChoices .pair{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.focus .illustrations figure{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:12px}
+.focus .illustrations figcaption{margin:0;text-wrap:pretty}
+.focus .illustrations .thumb{min-height:46px;border-radius:8px}
+.focus .illustrations .thumb img{max-height:62px}
+.focus .extras .photoTools{margin:0;border:0;padding:0}
+.focus>details+details{margin-top:-12px}
+.focus>details>summary{min-height:46px;padding:6px 0;font-size:14px;color:#384867}
+#rows .rowActs{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:4px;margin:8px 0 -6px}
+#rows .rowActs .rowAct{margin:0;gap:5px;border:0;justify-content:center;min-height:44px}
+#rows .rowActs .rowAct svg:last-child{display:none}
+#rows .rowCard{padding:3px 15px 11px}
+#rows .rowMore{margin:9px 0 -10px}
+#rows .rowHead{min-height:46px;gap:7px}
+#rows .rowBody{font-size:14px}
+#rows .s-lack{border-color:#edcfab}#rows .s-issue,#rows .s-error{border-color:#e2aea2}
+#rows .s-check{border-color:#cccdf4}
+.vside .sumCard{padding:13px 16px}.segbar{margin:9px 0}
+.vside .tab{border-radius:9px}
+.nextCard .facts{gap:7px;padding-top:11px}
+#foot .primary{box-shadow:none}
+.offline{justify-content:center}
+body{padding-bottom:env(safe-area-inset-bottom)}
+html{scroll-padding-bottom:105px}
+@media(max-width:805px){
+ :root{--nav:48px;--r:14px}
+ header .brand{font-size:18px;gap:6px}header .brand svg{height:26px;width:26px}
+ .intro{padding:1px 0 0}.taskLine h1{font-size:21px}
+ .nowBar{padding:10px 12px 2px;gap:9px}
+ .nowBar .nowIc{width:32px;height:32px}.nowBar .nowGo{font-size:13px}
+ .nowBar b i{font-size:12px;margin-right:5px;padding:1px 4px}
+ .nowBar small{font-size:12px}
+ #track{padding:0 0 8px}
+ #track .strip{padding:0 5px 2px}
+ #track .stn .lab{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #track .stn:before,#track .stn:after{display:block;width:calc(50% - 17px);top:calc(50% - 1px)}
+ #track .stn:after{background:#e0e6f0}#track .stn.past:after{background:#85c7bc}
+ .grid:has(.sideNotes){gap:9px}
+ .sideNotes:not(.hasBlock):has(.aiList:not([open])){display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center}
+ .sideNotes:not(.hasBlock) .aiList:not([open]){border-top:none;border-left:1px solid var(--line);align-self:stretch}
+ .sideNotes .aiList summary,.sideNotes .rulesRow{min-height:46px;font-size:14px;gap:6px;padding:6px 10px}
+ .sideNotes .rulesRow .rv{font-size:13px}.sideNotes .rulesRow>svg:first-child{width:16px}
+ .sideNotes .aiList:not([open]) summary>svg:first-child{display:none}
+ .sideNotes .aiList summary .badge{padding:1px 5px}
+ .sideNotes .aiList:not([open]) summary>svg:last-child{margin-left:0}
+ .sideNotes .rulesRow>svg:last-child{width:15px}
+ .sideNotes .aiList summary>svg:last-child{width:15px}
+ .focus .kicker{line-height:1.45}.focus .quick{font-size:13px}
+ .grid .focus{padding:12px 15px;gap:11px}
+ .focus h2{font-size:21px;text-wrap:pretty}
+ .focus>details+details{margin-top:-11px}
+ .grid aside{gap:8px}
+ .grid aside .sideFold summary{min-height:48px;padding-block:5px}
+ body[data-view] main{padding-top:7px}
+ .vside,.vmain,.vgrid{gap:9px}
+ .viewHead{padding-top:2px}.viewHead h1{font-size:21px}
+ .intro .crumb{margin:0 0 4px}
+ body[data-view=next] #track{padding-bottom:2px}
+ .nextCard{padding:14px 16px;gap:11px}
+ .lockNote.card,.statusCard{padding:11px 15px}
+}
+@media(max-width:365px){
+ .version{display:none}.nowBar .nowIc{display:none}
+ .sideNotes:not(.hasBlock):has(.aiList:not([open])) .rulesRow>svg:first-child{display:none}
+ .sideNotes .rulesRow,.sideNotes .aiList summary{gap:4px;padding-inline:7px;font-size:13px}
+ .sideNotes .rulesRow .rv{font-size:12px}
+ .grid .focus{padding-inline:12px}
+ .decision .option,.decision .advice .option.rec{padding:11px 9px;gap:8px}
+ .decision .option .kind{padding-inline:5px}
+}
+@media(max-width:330px){.sideNotes .aiList:not([open]) summary .badge{padding-inline:3px}.hdrtools button{width:44px}.sideNotes .rulesRow>svg:last-child{display:none}}
+#expired{padding:22px;max-width:440px;gap:12px;overflow:auto}
+#expired textarea{min-height:150px}
+#track .stn:first-child:before,#track .stn:last-child:after{display:none}
+.decision .option:not(.sel) .radio{border-color:#8793ae}
+.decision .advice .whyMore .badge+svg{margin-left:3px}
+.focus>details:not(.related) summary>svg:first-child:not(:last-child){margin-right:6px}
+.focus>details:not(.related) summary{justify-content:flex-start;gap:0}
+.focus>details:not(.related) summary>svg:last-child{margin-left:auto}
+/* 0.7 • 確認頁模式：一頁多題 */
+body[data-view=page] #track{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;box-shadow:0 8px 10px -10px #1b2a4a59}
+body[data-view=page] #track .nowBar{margin:0;border:1px solid var(--line);border-left:4px solid var(--vio);border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(20,30,60,.05)}
+body[data-view=page] #track .nowBar.done{border-left-color:var(--green)}
+body[data-view=page] #track .nowBar.stop{border-left-color:var(--warn)}
+.pgHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:2px}
+.pgHead .pgVer{white-space:normal;overflow-wrap:anywhere;word-break:break-all;min-width:0;max-width:100%;height:auto;text-align:left;line-height:1.5;border-radius:10px}
+.pgHead h1{font-size:24px;line-height:1.38;flex:1 1 100%;overflow-wrap:anywhere}
+.pgMain{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-bottom:132px}
+.pgQs{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.pgQs.off{opacity:.55}
+.pq{scroll-margin-top:98px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.pq>*{min-width:0}
+.pq h2{font-size:19px;line-height:1.5;overflow-wrap:anywhere}
+.pq h2:focus{outline:none}
+.pq.done{border-color:#b9ddd2}
+.pqNo{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.pqNo b{color:var(--strong);background:var(--soft);border-radius:7px;padding:2px 8px;margin-right:7px}
+.pgBg,.pgDiff{font-size:15px;line-height:1.68;color:#3d4963;overflow-wrap:anywhere}
+.pgDiff b{display:block;font-size:13px;color:var(--mut);font-weight:650}
+.pgQuote{margin:0;padding:11px 14px;border-left:4px solid var(--vio);background:var(--soft);border-radius:8px;font-size:16px;line-height:1.62;overflow-wrap:anywhere}
+.pgSay{font-size:17px;line-height:1.6;font-weight:620;overflow-wrap:anywhere}
+.pgIntent,.pgOutcome,.pgResult,.pgBad,.pgOut{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+.pgIntent h2,.pgOutcome h2,.pgResult h2,.pgBad h2{font-size:17px}
+.pgOutcome{border-color:#b9ddd2}.pgOutcome h2{color:var(--green);display:flex;gap:7px;align-items:center}
+.pgOutcome h2 svg{width:19px;height:19px}
+.pgWrongBox{display:grid;gap:10px;border-radius:12px;padding:12px 14px}
+.pgWrongBox b svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
+.pgThumbs{display:flex;gap:10px;flex-wrap:wrap}
+.pgThumbs figure{margin:0;display:flex;gap:10px;align-items:center;min-width:0}
+.pgThumbs figcaption{font-size:13px;color:var(--mut);line-height:1.5}
+.pgThumb{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:104px;height:72px;min-height:72px;flex:none;background:#fff}
+.pgThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pgBig{max-width:100%;height:auto;display:block;margin:auto;border-radius:10px}
+.pgMain textarea{width:100%;min-height:92px;font-size:16px;line-height:1.6;padding:10px 12px;border:1.5px solid #cfd6e4;border-radius:11px;background:#fff;resize:vertical}
+.pgMain textarea[readonly]{background:#f3f5f9;color:#4b566e}
+#pgOutText{font-size:14px;line-height:1.7;font-family:inherit;white-space:pre-wrap}
+.pgPre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.75;background:#f3f5f9;border-radius:11px;padding:11px 13px}
+.pgFold{padding-block:2px}
+.pgFold>summary{gap:10px;min-height:52px}
+.pgFold>summary h3{font-size:16px;flex:none}
+.pgFold>summary small{flex:1;color:var(--mut);font-size:13px;font-weight:500;text-align:left;overflow-wrap:anywhere}
+.pgFold>.stack{padding-bottom:14px}
+.pgStep{border-top:1px solid var(--line)}
+.pgStep summary b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--strong);font-size:13px;margin-right:7px}
+.pgList{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px;line-height:1.65}
+.pgDecNo{font-size:12px;font-weight:700;color:var(--strong);background:var(--soft);border-radius:6px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+.pgChip{border:1.5px solid #d3d9e6;background:#fff;border-radius:22px;padding:8px 16px;min-width:64px}
+.pgChip.sel{border-color:var(--vio);background:#f1f0ff;color:var(--strong);box-shadow:inset 0 0 0 1px var(--vio)}
+.pq .option:disabled,.pgChip:disabled{opacity:1;cursor:default}
+.pq .option:disabled:not(.sel){opacity:.6}
+.pq .whyMore summary{gap:8px}.pq .whyMore summary>span:first-child{flex:1;text-align:left}
+.pq details summary>span:first-child{flex:1;text-align:left;display:inline-flex;gap:7px;align-items:center}
+.pq details summary>span:first-child svg{width:17px;height:17px;transform:none!important}
+.pgBlindNote{display:flex;gap:8px;align-items:center;border-radius:12px;font-size:14px}
+.pgBlindNote svg{width:17px;height:17px;flex:none}
+.pgFootNote{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);min-height:48px}
+.pgFootNote svg{width:17px;height:17px;flex:none}
+#foot .primary.pgWait{background:#5d667f;box-shadow:none}
+body[data-view=page] #foot .frame>.outline{flex:.8}
+@media (max-width:360px){.pgHead h1{font-size:21px}.pq h2{font-size:18px}.pgThumb{width:88px}body[data-view=page] #foot button{font-size:13px;padding-inline:8px}}
+/* 0.8 • 回覆預覽、否決、進度、風格試選 */
+.pgRec{font-size:15px;line-height:1.68;color:#27324d;background:var(--soft);border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}
+.pgRec b{font-size:12px;color:var(--strong);font-weight:700;margin-right:7px}.pgRec b+b,.pgRec b:nth-of-type(2){margin-left:12px}
+.pgEditBtn{justify-content:flex-start;color:var(--strong);padding-inline:4px;font-size:14px}
+.pgEditBtn svg{width:16px;height:16px}
+.pgRed{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--warn);border-radius:6px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+.pgFold.hasRed>summary small{color:var(--warn);font-weight:650}
+.decisionItem.vetoed>h3{text-decoration:line-through;text-decoration-color:#a43e2e99}
+.pgVetoHint{color:var(--warn)}
+.pgCurrent{border:2px solid var(--fg);border-radius:12px;padding-inline:10px;margin-block:4px}
+.pgStep summary .badge{margin-left:6px}
+.pgRel{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.65}
+.pgRel:first-child{border-top:0;padding-top:0}
+.pgPrev{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);scroll-margin-top:98px}
+.pgPrev h2{font-size:17px}
+.pgRows{display:grid}
+.pgRow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.pgRow:first-child{border-top:0}
+.pgRowQ{grid-column:1;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.pgRowQ b{color:var(--strong);margin-right:6px}
+.pgRowA{grid-column:1;font-size:15px;line-height:1.55;font-weight:600;overflow-wrap:anywhere}
+.pgRow.miss .pgRowA{color:var(--amber);font-weight:650}
+.pgRow button{grid-column:2;grid-row:1 / span 2;color:var(--strong);min-width:64px}
+.pgUnitHint{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pgUnitHint button{color:var(--strong)}
+.pgPlan{display:grid;gap:8px;background:#f3f5f9;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.pgPlan p b{display:block;font-size:13px;color:var(--mut);font-weight:650}
+.pgPlanNow{display:grid;gap:6px}
+.pgTabs{display:flex;gap:8px;margin-bottom:12px}
+.pgTabBtn{flex:1;border:1.5px solid #d3d9e6;background:#fff;border-radius:12px;min-height:46px;font-size:14px}
+.pgTabBtn.sel{background:#192540;border-color:#192540;color:#fff}
+.pgPics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+.pgPics .option:not(.pgPic){grid-column:1 / -1}
+.option.pgPic{flex-direction:row;flex-wrap:wrap;gap:9px;padding:9px}
+.pgPicImg{flex:1 1 100%;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#fff}
+.option.pgPic .optLabel{flex:1;min-width:0;font-size:15px}
+.pgResult h3{font-size:14px;color:var(--mut)}
+header .hdrtools [data-a=pgHelp] svg{width:21px;height:21px}
+.pgOkBtn{border-color:var(--warn);color:var(--warn);font-weight:700}
+.pgOkBtn.sel{border-color:var(--warn);background:var(--redbg);color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.pgOkNote{color:var(--warn);font-weight:700}
+.pgUnitMore b{font-weight:600;margin-right:4px}
+</style>
+</head>
+<body>
+<header><div class="frame between"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="11" fill="#5144d8"/><path d="M10 25V11h9a5.2 5.2 0 0 1 0 10h-4" fill="none" stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 25 3 3 8-9" fill="none" stroke="#9df0d2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Plansign<span class="version">0.10</span></div><div class="row hdrtools" id="tools"></div></div></header>
+<div id="intro" class="frame intro"></div>
+<div id="track"></div>
+<main class="frame" id="main"></main>
+<div id="foot"></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><div id="dh"></div><div id="dc"></div><div id="err" hidden role="alert"></div><div id="df"></div></dialog>
+<script id="pagedata" type="application/json"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ clone=x=>JSON.parse(JSON.stringify(x)),uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>n.toString(16).padStart(2,'0')).join(''),
+ now=()=>new Date().toISOString(),time=t=>t?new Date(t).toLocaleString('zh-TW',{hour12:false}):'示例紀錄';
+// All icons are local vector paths. No fonts, images or scripts are fetched.
+const paths={
+ layers:'m12 3 10 5-10 5L2 8l10-5zm-10 9 10 5 10-5M2 16l10 5 10-5',
+ menu:'M4 6h16M4 12h16M4 18h16',hist:'M3 11a9 9 0 1 1 2.4 7.1M3 5v6h6M12 7v5l3 2',down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',forward:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6 6-6-6 6-6',check:'m5 12 4 4L19 6',file:'M13 3H5v18h14V9l-6-6v6h6M9 13h6m-6 4h5',
+ save:'M5 3h12l4 4v14H3V3h2m2 0v7h9V3M7 21v-7h10v7',close:'M6 6l12 12M6 18 18 6',edit:'m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1 1-5Zm10-10 4 4',branch:'M6 3v12a4 4 0 0 0 4 4h5M6 5h8a4 4 0 0 1 4 4v6m-3-3 3 3 3-3m-9 4 3 3-3 3',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',guide:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9 9a3 3 0 1 1 5 2.3c-1.5 1-2 1.5-2 3M12 17h.01',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',upload:'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+ copy:'M8 8h12v13H8zM4 16H3V3h12v1',plus:'M12 4v16M4 12h16',arrow:'M6 18 18 6M7 6h11v11',map:'M3 5h6v5H3zM15 14h6v5h-6zM6 10v4a2 2 0 0 0 2 2h7M9 7h9v7',bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 4h4',alert:'M12 3 2 21h20L12 3Zm0 6v5m0 3h.01',
+ target:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 9-9m-5 0v5h5',list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',next:'m6 18 6-6-6-6m7 12 6-6-6-6',more:'M5 12h.01m7 0h.01m7 0h.01'
+};
+const ic=n=>`<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${n==='more'?4:1.85}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`;
+const btn=(a,txt,cls='',k='',attr='')=>`<button type="button" data-a="${a}" data-k="${esc(k)}" class="${cls}" ${attr}>${txt}</button>`,badge=(txt,c='')=>`<span class="badge ${c}">${esc(txt)}</span>`,
+ pair=(a,b)=>`<div class="pair"><span>${esc(a)}</span><span>${esc(b||T('尚未提供'))}</span></div>`,fold=(title,body)=>`<details><summary>${title}${ic('down')}</summary><div class="stack">${body}</div></details>`,
+ field=(id,title,val='',multi=false,ph='')=>`<label class="field"><span class="label">${esc(title)}</span>${multi?`<textarea id="${id}" placeholder="${esc(ph)}">${esc(val)}</textarea>`:`<input id="${id}" value="${esc(val)}" placeholder="${esc(ph)}">`}</label>`,
+ tick=(id,title,on=false,desc='',attrs='')=>`<label class="tick"><input type="checkbox" id="${id}" ${on?'checked':''} ${attrs}><span>${esc(title)}${desc?`<br><small>${esc(desc)}</small>`:''}</span></label>`,
+ val=id=>$(id)?.value.trim()||'',checked=id=>!!$(id)?.checked,need=(test,msg)=>{if(!test)throw Error(msg)},stack=s=>`<div class="stack">${s}</div>`;
+let timer;
+function toast(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3400)}
+function fail(t){if($('dlg').open){$('err').hidden=false;$('err').textContent=t}else toast(t)}
+function modal(t,content,foot=''){
+ $('dh').innerHTML=`<h2 id="dt">${esc(t)}</h2>`+btn('close',ic('close'),'icon','',`aria-label="${T('關閉')}"`);
+ $('dc').innerHTML=stack(content);$('df').innerHTML=foot;$('err').hidden=true;
+ if(!$('dlg').open)$('dlg').showModal();$('dc').scrollTop=0;$('dh').querySelector('button').focus({preventScroll:true});
+}
+const close=()=>{if($('dlg').open)$('dlg').close()},cancel=()=>btn('close','取消','outline');
+// ===== 0.9 確認頁模式：一頁多題、一次答完、複製回覆 =====
+// 資料來自 <script id="pagedata"> 或選單貼上；不寫入任務暫存，不需要下載。
+let PG=null,PG_LANG='zh';
+// 0.10：介面語言。頁面資料寫 lang:"en" 就用英文；鍵是中文原句，中文頁照舊。英文字典在 PG_EN（檔尾）。
+function T(s,v){let r=PG_LANG==='en'&&PG_EN[s]!==undefined?PG_EN[s]:s.split('#')[0];if(v)for(const k in v)r=r.split('{'+k+'}').join(String(v[k]));return r}
+const PG_EN={"其他":"Other","上面都不合適，寫下你要的做法。":"None of these fit. Write what you want instead.","{n}要是文字":"{n} must be text","頁面資料不是一個物件":"Page data is not an object","lang 只能是 zh 或 en":"lang must be zh or en","format 要寫 plansign-page/1":"format must be plansign-page/1","kind 要是 start、deliver、intent、blind 其中一個":"kind must be start, deliver, intent or blind","title（頁名）要有文字":"title (page name) must have text","round（第幾輪）要是 1 以上的整數":"round must be a whole number, 1 or more","showReason 要是 true 或 false":"showReason must be true or false","labels 要是 {decisions, todo, steps} 的區塊名稱":"labels must be section names for {decisions, todo, steps}","intent.text（我理解你要的是）要有文字":"intent.text (\"What I understand you want\") must have text","intent 要是物件":"intent must be an object","交付頁要有 outcome.text（先講成果）":"A deliver page needs outcome.text (the result, first)","outcome.items 要是文字清單":"outcome.items must be a list of text","questions 至少要有一題":"questions needs at least one question","第 {i} 題":"Question {i}","{n}不是物件":"{n} is not an object","{n}的 id 只能用英文字母、數字、底線、減號，1 到 16 個字":"{n}: id may only use letters, digits, _ and -, 1 to 16 characters","題號 {id} 重複":"Question id {id} is used twice","{m} 的 title（題目）要有文字":"{m}: title (the question) must have text","{m} 的 {k}":"{m}.{k}","{m} 的 type 只能不寫，或寫 style（風格試選）":"{m}: type must be left out, or be style (style pick)","{m} 是逐句確認，要有 quote（那一句原話）":"{m} is a sentence check and needs quote (the original sentence)","{m} 的 group 只用在逐句題（逐句確認頁，或有 quote、沒給 options 的題）：要有 group.id，題目要有 n（第幾句）":"{m}: group is only for sentence questions (intent pages, or questions with quote and no options); it needs group.id, and the question needs n (sentence number)","{m} 跟 {o} 是同一組（{g}）的同一句 n={n}，句號不能重複":"{m} and {o} are both sentence n={n} of group {g}; sentence numbers must not repeat","{m} 的 why 要是 {goal, cause, change} 三段文字":"{m}: why must be text fields {goal, cause, change}","{m} 的 allowOther 要是 true 或 false":"{m}: allowOther must be true or false","{m} 至少要有三個選項":"{m} needs at least three options","{m} 的第 {k} 個選項缺 label":"{m}: option {k} has no label","{m} 的選項「{l}」重複":"{m}: option \"{l}\" appears twice","{m} 的選項不能叫「其他」（頁面會自己加）":"{m}: no option may be called \"Other\" (the page adds it)","{m} 選項「{l}」的 effect":"{m} option \"{l}\" effect","{m} 選項「{l}」要寫 effect（選了會怎樣）":"{m} option \"{l}\" needs effect (what happens if it is picked)","{m} 選項「{l}」的 image 要有 src（內嵌圖）和 alt":"{m} option \"{l}\": image needs src (an inline image) and alt","{m} 是風格試選，選項「{l}」要有 image":"{m} is a style pick, so option \"{l}\" needs image","{m} 的 recommend 必須和某個選項的 label 一字不差":"{m}: recommend must match an option label exactly","{m} 有建議就要寫 confidence：高、中、低":"{m} has a recommendation, so it needs confidence: high, medium or low","{m} 有建議就要寫 basis（依據）":"{m} has a recommendation, so it needs basis","{m} 的 images 每張要有 src（data:image/… 內嵌圖）和 alt（圖在講什麼）":"{m}: every image in images needs src (data:image/… inline) and alt (what it shows)","第 {i} 件{name}的 id 不合格":"{name} item {i}: id is invalid","編號 {id} 重複":"Id {id} is used twice","第 {i} 件{name}要有 text":"{name} item {i} needs text","{name}的 reason":"{name} reason","decisions 要是清單":"decisions must be a list"," AI 決定":"AI decision","todo 要是清單":"todo must be a list","要做的事":"To-do","steps 每一步要有 title；其餘五欄是文字；status 只能是 done、doing、todo":"every step needs title; the other five fields are text; status is done, doing or todo","progress 每一件要有 title；status 只能是 done、doing、todo；current 是 true 或 false":"every progress item needs title; status is done, doing or todo; current is true or false","related 每一件要有 text，ref 和 quote 是文字":"every related item needs text; ref and quote are text","plan 要有 suggest（建議用什麼）":"plan needs suggest (what is recommended)","plan.choices 要是不重複的文字清單":"plan.choices must be a list of different texts","plan 有 choices 就要寫 current（目前是哪一個）":"plan has choices, so it needs current (the one in use now)","result 要是物件":"result must be an object","result.answers 要是物件":"result.answers must be an object","result.done（因此做了什麼）要是文字清單":"result.done (what was done as a result) must be a list of text","result 要有 answers（各題答案）或 wrong（理解有誤的內容）":"result needs answers or wrong (what was misunderstood)","result.answers 少了 {ids} 的答案（choice）":"result.answers is missing the answer (choice) for {ids}","、":", ","result.consents（明確同意的不能撤回事項編號）要是文字清單":"result.consents (ids of irreversible items agreed to) must be a list of text","連結裡的頁面資料讀不出來：連結可能被截斷，或這個瀏覽器太舊。請對方重給連結，或改傳整個檔案。":"The page data in this link cannot be read. The link may have been cut off, or this browser is too old. Ask for a new link, or for the whole file.","頁面資料不是合格的 JSON":"Page data is not valid JSON","頁面資料有 {n} 個問題：":"Page data has {n} problem(s): ","；":"; ","：":": ","（改過）":" (edited)","版本｜":"Version｜","理解有誤：":"Misunderstood: ","Plansign 回覆":"Plansign reply","｜第 {n} 輪":"｜Round {n}","最不喜歡 {id}：":"Least liked {id}: ","補充 {id}：":"Note {id}: ","明確同意｜{lab}第{id}件（{name}）不能撤回，照做。":"Consent｜{lab} {id} ({name}) cannot be undone. Go ahead.","原因：":"Reason: ","改成：":"Change to: ","否決｜{lab}第{id}件（{name}）不要。":"Veto｜{lab} {id} ({name}): do not do it.","#sep":" ","方案變了：":"Plan changed: ","這一頁已經答完":"This page has been answered","內容只能看，不能再改":"You can read it but not change it","先不答題：等你寫哪裡理解錯":"Questions paused: write what was misunderstood","寫好後按最下面的「複製回覆」":"Then tap \"Copy reply\" at the bottom","等你定 {n} 題，已答 {x} 題":"Questions for you: {n} · answered: {x}","都答完了，按最下面的「複製回覆」":"All answered. Tap \"Copy reply\" at the bottom","去複製":"Copy","已答 {x}／共 {n}　下一題：":"Answered {x}/{n} · Next: ","下一題未答":"Next unanswered","下一題未答#foot":"Next","現在":"Now","。":". ","這一頁已經答完，內容不能再改。":"This page has been answered and can no longer be changed.","複製回覆（理解有誤）":"Copy reply (misunderstood)","複製回覆（還差 {n} 題）":"Copy reply ({n} left)","複製回覆（還差 {n} 件同意）":"Copy reply ({n} consent needed)","複製回覆":"Copy reply","建議":"Recommended","你要的做法（要寫才算答完）":"What you want instead (required)","改成怎樣（要寫才算答完）":"Change it to (required)","寫下你要怎麼做":"Write what you want done","寫下你要的說法":"Write the wording you want","調整這個選項的文字":"Adjust this option's wording","調整選項文字（改過的字會寫進回覆）":"Adjust the wording (your words go into the reply)","照你要的說法改":"Edit it to say what you mean","不調整，用原來的選項":"Keep the original option","這個風格裡，哪裡最不喜歡？（可留空）":"What do you like least in this style? (optional)","例如：字太小、顏色太暗":"e.g. text too small, colors too dark","放大看圖：":"Enlarge image: ","為什麼":"Why","這個建議什麼情況會錯":"When this recommendation would be wrong","把握":"Confidence","可能會錯":"Could be wrong if","目的":"Goal","原因":"Cause","改變":"Change","詳細說明":"Details","為什麼這樣建議":"Why this recommendation","這一題的目的和原因":"Goal and cause of this question","把握{c}":"Confidence: {c}","補充我的要求":"Add a requirement","補充（可不填）":"Note (optional)","有別的要求或條件就寫在這裡":"Any other requirement or condition","已答":"Answered","待回答":"To answer","對你的差別":"What changes for you","{id} 的選項":"Options for {id}","不能撤回":"Cannot be undone","你明確同意了這件。":"You explicitly agreed to this.","已明確同意（按一下取消）":"Agreed (tap to undo)","我明確同意":"I explicitly agree","取消否決":"Undo veto","否決":"Veto","原因、改成什麼，至少寫一欄":"Fill in a reason or a change, at least one","否決的原因":"Reason for the veto","為什麼不要這樣":"Why not","改成什麼":"Change to","你要改成怎樣":"What it should be instead","{n} 件":"Items: {n}","，{r} 件不能撤回":" · cannot be undone: {r}","（{w} 件等你明確同意）":" (waiting for your consent: {w})","，你否決了 {v} 件":" · you vetoed {v}","，不同意可否決":" · veto any you disagree with","{n} 步":"Steps: {n}","，完成 {d} 步":" · done: {d}","進度":"Progress","現在是第 {c} 件，":"Now on item {c} · ","共 {n} 件":"Items: {n}","目前這件":"Current","這一件沒有附說明。":"No details for this item.","跟這次有關的決定和原話":"Related decisions and quotes","還沒答":"Not answered","修改":"Edit","去回答":"Answer","建議的做法":"Suggested approach","目前方案（可改）":"Current plan (you can change it)","目前方案：":"Current plan: ","明確同意":"Agreed","另有 {u} 件已決定或要做的事，沒否決就是照做":"There are also {u} decided or planned item(s); anything not vetoed goes ahead","；其中 {r} 件不能撤回，要你逐件明確同意":"; {r} of them cannot be undone and need your explicit consent, one by one","去看":"View","回覆預覽":"Reply preview","還差 {n} 題":"{n} left","還差 {n} 件同意":"{n} consent needed","可以複製了":"Ready to copy","正在複製…":"Copying…","已複製回覆。":"Reply copied.","這裡不能自動複製。":"Cannot copy automatically here.","請按「全選文字」，再長按文字選「複製」，回到對話貼上。":"Tap \"Select all\", long-press the text, choose \"Copy\", then paste it in the chat.","回到對話貼上、送出，就完成了。":"Paste it in the chat and send. That's it.","要貼回對話的回覆":"Reply to paste back into the chat","全選文字":"Select all","這一頁回報了「理解有誤」":"This page reported a misunderstanding","唯讀":"Read only","下一步":"Next step","你當時選的":"What you chose","因此做了什麼":"What was done as a result","本輪確認":"This round","風格試選":"Style pick","／":"/","題目分頁":"Question tabs","回到任務":"Back to tasks","這一頁怎麼用":"How to use this page","Plansign · 頁面資料有問題":"Plansign · Page data problem","這一頁的資料有問題，沒辦法作答":"This page has data problems and cannot be answered","請把這個畫面截圖，交給出這一頁的人。":"Take a screenshot and send it to whoever made this page.","還有 {n} 個問題沒列出。":"{n} more problem(s) not listed."," · 第 {n} 輪 · Plansign":" · Round {n} · Plansign","暫存只在這台裝置":"Drafts are kept on this device only","已暫存":"Draft saved","不暫存":"Not saved","第 {n} 輪":"Round {n}","成果":"Result","我理解你要的是":"What I understand you want","理解有誤#btn":"Not what I meant","因為：":"Because: ","你說這段理解有誤":"You said this is not what you meant","當時寫的是：":"You wrote:","先不用答題。寫下哪裡不對，再按最下面的「複製回覆」貼回對話。":"No need to answer the questions. Write what is wrong, then tap \"Copy reply\" at the bottom and paste it in the chat.","哪裡理解錯了？正確的是什麼？":"What was misunderstood? What is right?","例如：我要的不是改短，是改成兩頁":"e.g. I did not want it shorter, I wanted it split into two pages","理解沒錯，回去答題":"It was right, back to the questions","這是盲測：每個選項都不加提示，照你自己的感覺選。":"Blind test: the options carry no hints. Pick by your own judgment.","當時的題目和答案":"Questions and answers at the time","{n} 題，點開看":"Questions: {n} · tap to view","這一頁不會傳送資料。答案要靠你複製回覆、貼回對話。":"This page sends nothing. Your answers reach the AI only when you copy the reply and paste it in the chat.","都答完了，按「複製回覆」。":"All answered. Tap \"Copy reply\".","請先寫下哪裡理解錯了。":"First write what was misunderstood.","還有 {n} 題沒答，先帶你到 {id}。":"{n} question(s) left. Taking you to {id}.","{id} 不能撤回：要按「我明確同意」，或按「否決」。還有 {n} 件。":"{id} cannot be undone: tap \"I explicitly agree\" or \"Veto\". {n} left.","{id} 按了否決，要寫原因或改成什麼，至少一欄。":"{id} is vetoed: fill in a reason or a change, at least one.","已複製回覆，回到對話貼上。":"Reply copied. Paste it in the chat.","這一頁不會傳送資料。沒貼回對話，對方就收不到你的答案。":"This page sends nothing. If you do not paste the reply into the chat, the AI never gets your answers.","知道了":"Got it","附圖":"Image","關閉":"Close","最上面那一列寫現在等你定幾題、答了幾題。按它會帶你到下一題還沒答的。":"The bar at the top shows how many questions wait for you and how many you have answered. Tap it to jump to the next unanswered one.","每題點一個選項。都不合適就選「其他」，寫下你要的做法。":"Tap one option per question. If none fits, pick \"Other\" and write what you want.","覺得上面那段「我理解你要的是」不對，按「理解有誤」，寫哪裡不對，不用答題。":"If \"What I understand you want\" is wrong, tap \"Not what I meant\" and write what is wrong. No need to answer.","答完看最下面的「回覆預覽」，要改就按那一題的「修改」。":"When done, check \"Reply preview\" at the bottom. Tap \"Edit\" on any answer to change it.","按「複製回覆」，回到對話貼上、送出，就完成了。":"Tap \"Copy reply\", paste it in the chat and send. That's it.","開工前確認":"Before work starts","交付確認":"Delivery check","逐句確認意圖":"Intent check, sentence by sentence","盲測":"Blind test","對":"Right","照這句記下。":"Record it as written.","改":"Change","寫下你要的說法，照你寫的記。":"Write your wording; it is recorded as you write it.","刪":"Delete","這句不算數，不會記下。":"This sentence does not count and is not recorded.","完成":"Done","正在做":"In progress","還沒做":"Not started","AI 已自行決定的事":"Decisions the AI already made","這次要做的事":"What will be done this time","任務步驟":"Task steps","做法":"Method","原理":"Principle","建議#advice":"Advice","尚未提供":"Not provided","換一頁":"Open another page","Plansign · 確認頁":"Plansign · Confirm page","確認頁":"Confirm page","一頁多題、一次答完。答完按「複製回覆」，把文字貼回對話。":"Many questions on one page, answered in one go. When done, tap \"Copy reply\" and paste the text back into the chat.","看範例":"See an example","或貼上頁面資料":"Or paste page data","貼上出頁的人給你的頁面資料（JSON）":"Paste the page data (JSON) you were given","開啟這一頁":"Open this page","操作無法完成。":"That did not work.","{name}的 {f}":"{name} {f}","用到：":"Uses: ","要交：":"Hands back: ","怎樣算完成：":"Done when: "};
+const PG_KINDS={start:'開工前確認',deliver:'交付確認',intent:'逐句確認意圖',blind:'盲測'};
+const PG_INTENT=[{label:'對',effect:'照這句記下。'},{label:'改',effect:'寫下你要的說法，照你寫的記。',needText:true},{label:'刪',effect:'這句不算數，不會記下。'}];
+const PG_CONF=['高','中','低','high','medium','low'];
+const PG_STATUS={done:['完成','done'],doing:['正在做','now'],todo:['還沒做','']};
+const PG_SAMPLE={"format":"plansign-page/1","kind":"start","title":"社團報名表改版","round":1,"version":"草稿 3","replyHead":"Plansign 回覆","intent":{"text":"你要把社團報名表改短，讓新生用手機三分鐘內填完。","because":"上學期有四成的人填到一半就離開，你認為是題目太多。"},"questions":[{"id":"Q1","short":"題數","title":"報名表要留幾題？","background":"現在的表有 14 題，其中 5 題是幹部自己想知道、跟錄取無關的。","difference":"題數越少填完的人越多，但幹部手上的資料也越少。","options":[{"label":"留 6 題，只問錄取要用的","effect":"最快填完。幹部想知道的事改到入社後再問。"},{"label":"留 9 題，刪掉重複的","effect":"填完時間少一半，幹部資料大致還在。"},{"label":"14 題都留，只改排版","effect":"資料最完整，但中途離開的人數大概不會變。"}],"recommend":"留 6 題，只問錄取要用的","confidence":"中","basis":"多份公開的表單研究都說題數是中途離開的主因；你們社團自己沒量過。","wrongIf":"如果離開的原因其實是表單在手機上很難按，刪題幫助有限。","why":{"goal":"讓新生三分鐘內填完","cause":"題目太多，四成的人中途離開","change":"從 14 題降到 6 題"},"images":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjAwIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2YzZjVmYSIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIxNjAiIHJ4PSIxMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzlkMWUyIi8+PHJlY3QgeD0iMTcwIiB5PSIyMCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIxNjAiIHJ4PSIxMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjNDU0MWM0IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzNCIgeT0iNDAiIHdpZHRoPSIxMDIiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjYzlkMWUyIi8+PHJlY3QgeD0iMzQiIHk9IjYyIiB3aWR0aD0iMTAyIiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iI2M5ZDFlMiIvPjxyZWN0IHg9IjM0IiB5PSI4NCIgd2lkdGg9IjEwMiIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNjOWQxZTIiLz48cmVjdCB4PSIzNCIgeT0iMTA2IiB3aWR0aD0iMTAyIiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iI2M5ZDFlMiIvPjxyZWN0IHg9IjM0IiB5PSIxMjgiIHdpZHRoPSIxMDIiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjYzlkMWUyIi8+PHJlY3QgeD0iMTg0IiB5PSI0MCIgd2lkdGg9IjEwMiIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiM0NTQxYzQiLz48cmVjdCB4PSIxODQiIHk9IjYyIiB3aWR0aD0iMTAyIiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iIzQ1NDFjNCIvPjxyZWN0IHg9IjE4NCIgeT0iODQiIHdpZHRoPSIxMDIiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjNDU0MWM0Ii8+PHJlY3QgeD0iMTg0IiB5PSIxNDAiIHdpZHRoPSIxMDIiIGhlaWdodD0iMjQiIHJ4PSI4IiBmaWxsPSIjMDg3ZTcwIi8+PC9zdmc+","alt":"左邊是 14 題的舊表，右邊是 6 題的新表","caption":"舊表和新表的長度對照"}]},{"id":"Q2","short":"必填","title":"哪些題目設成必填？","background":"必填題沒填就不能送出。","difference":"必填太多會擋住人，太少會收到空白表。","options":[{"label":"只有姓名和聯絡方式必填","effect":"幾乎不會被擋住，但可能收到沒寫志願的表。"},{"label":"姓名、聯絡方式、志願組別必填","effect":"能直接分組，被擋的機會稍高。"},{"label":"全部必填","effect":"資料最齊，最容易有人放棄。"}],"recommend":"姓名、聯絡方式、志願組別必填","confidence":"高","basis":"分組一定要用到志願，這是你們上學期補問最多次的欄位。","wrongIf":"如果這學期不分組，志願就不需要必填。","why":{"goal":"收到的表能直接用","cause":"上學期缺志願的表要一張張回頭問","change":"志願改成必填"}},{"id":"Q3","short":"截止","title":"報名截止時間定在哪一天？","background":"社團博覽會在週五，幹部會議在下週三。","difference":"截止越晚收到越多人，但幹部整理名單的時間越短。","options":[{"label":"博覽會後三天","effect":"有週末可以考慮，幹部還有兩天整理。"},{"label":"博覽會當天晚上","effect":"名單最早出來，但會漏掉回家才想報名的人。"},{"label":"幹部會議前一天","effect":"收到最多人，幹部要當晚整理完。"}],"recommend":"博覽會後三天","confidence":"中","basis":"去年的報名時間有七成落在博覽會後三天內。","wrongIf":"如果今年幹部會議提前，就要跟著提前。","why":{"goal":"收到夠多報名又來得及整理","cause":"去年截止太早，漏了一批人","change":"截止日從當天改成後三天"}},{"id":"Q4","short":"通知","title":"錄取結果怎麼通知？","background":"去年是貼在社辦門口，有人沒看到。","difference":"通知方式決定新生多快知道結果，也決定幹部要花多少工。","options":[{"label":"用表單留的信箱一次寄出","effect":"每個人都收得到，幹部要先核對信箱。"},{"label":"貼公告，再私訊沒回應的人","effect":"不用收信箱，但要追人。"},{"label":"只貼公告","effect":"幹部最省事，最容易有人沒看到。"}],"recommend":"用表單留的信箱一次寄出","confidence":"中","basis":"信箱已經是必填的聯絡方式之一，不用多收資料。","wrongIf":"如果很多人留的是不常用的信箱，還是要補私訊。","why":{"goal":"每個人都確實收到結果","cause":"去年貼公告有人沒看到","change":"改成寄信"}},{"id":"Q5","short":"舊資料","title":"上學期的報名資料怎麼處理？","background":"舊表還存著上學期 180 筆報名資料。","difference":"刪掉就拿不回來；留著就要有人負責保管。","options":[{"label":"先下載備份，再清空表單","effect":"新表乾淨，舊資料還找得到。"},{"label":"留在原表，另開一張新表","effect":"什麼都不會掉，但以後要分兩處找。"},{"label":"直接清空","effect":"最省事，資料拿不回來。"}],"recommend":"先下載備份，再清空表單","confidence":"高","basis":"清空之後表單本身不提供復原，備份是唯一的退路。","wrongIf":"如果學校規定報名資料不能另外保存，就不能備份。","why":{"goal":"新表乾淨，舊資料不遺失","cause":"新舊資料混在一起會算錯人數","change":"先備份再清空"}},{"id":"Q6","short":"試填","title":"正式開放前要不要先找人試填？","background":"新表還沒有人在手機上實際填過。","difference":"試填會晚一天開放，但能先抓到看不懂的題目。","options":[{"label":"找三位新生試填一次","effect":"晚一天開放，能看到真實的卡關點。"},{"label":"幹部自己試填","effect":"當天就能開放，但幹部都看得懂自己寫的題目。"},{"label":"不試填，直接開放","effect":"最快，有問題只能開放後再改。"}],"recommend":"找三位新生試填一次","confidence":"低","basis":"這是一般做法，沒有你們社團的數據支持。","wrongIf":"如果博覽會就在明天，就沒有時間試填。","why":{"goal":"開放前先抓到看不懂的題目","cause":"寫題目的人自己看不出問題","change":"多一次真人試填"}}],"decisions":[{"id":"A1","text":"表單標題沿用「社團報名表」，不改名。","reason":"改名會讓去年的連結說明對不上。"},{"id":"A2","text":"題目順序照「基本資料、志願、其他」排。","reason":"這是最常見的順序，新生最不用想。"}],"todo":[{"id":"T1","text":"照你選的題數重排報名表","output":"新表單的編輯連結","acceptance":"題數和你選的一樣，用手機從頭填一次不超過三分鐘"},{"id":"T2","text":"設定必填和截止時間","output":"設定畫面截圖","acceptance":"必填題和截止時間跟你選的一樣，截止後表單自動關閉"},{"id":"T3","text":"清空舊表單裡上學期的 180 筆資料","irreversible":true,"reason":"清空之後表單不提供復原。","input":"舊表單（上學期）","output":"備份檔和清空後的截圖","acceptance":"備份檔筆數是 180，舊表單顯示 0 筆"},{"id":"T4","text":"把新表連結交給你","output":"新表單的填寫連結","acceptance":"你用手機點得開、填得完"}],"steps":[{"title":"整理題目","goal":"只留下錄取要用的題目","cause":"題目太多讓人中途離開","method":"逐題標出是否影響錄取，沒影響的移走","principle":"每多一題，就多一個放棄的機會","advice":"拿不定的題目先移到入社後再問","status":"done"},{"title":"設定表單","goal":"讓表單照你的決定運作","cause":"設定錯了會收到不能用的表","method":"設定必填、截止時間和通知方式","principle":"規則交給表單擋，比事後一張張核對可靠","advice":"設好後自己先送一次","status":"doing"},{"title":"交付","goal":"你拿到可以直接公布的連結","cause":"沒有最後核對，容易把測試版公布出去","method":"清掉測試資料，交出連結和一頁說明","principle":"交出去的東西要能直接用","advice":"公布前在手機上再開一次","status":"todo"}],"progress":[{"title":"盤點舊報名表","status":"done","goal":"知道現在有哪些題目","method":"逐題列出用途"},{"title":"報名表改版","status":"doing","current":true,"goal":"新生三分鐘內填完","cause":"題目太多，四成的人中途離開","method":"刪題、設必填、試填"},{"title":"公布與通知","status":"todo","goal":"每個新生都收到結果"}],"related":[{"ref":"決定 12","text":"社團對外的表單一律要能在手機上填。","quote":"大家都用手機，電腦版不用管。"},{"ref":"決定 15","text":"報名資料只留到學期結束。"}],"plan":{"label":"建議用哪一種助理","suggest":"一般等級的就夠","why":"這次只是整理題目和設定表單，不需要最強的。","current":"一般方案","choices":["一般方案","進階方案"]}};
+// 純計算的 SHA-1：不依賴瀏覽器的加密介面，離線檔和網頁沙盒算出來一樣
+function sha1(str){
+ const b=new TextEncoder().encode(str),l=b.length,n=(((l+8)>>6)+1)*16,w=new Uint32Array(n),x=new Uint32Array(80),rot=(v,s)=>(v<<s|v>>>(32-s))>>>0;
+ for(let i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
+ w[l>>2]|=0x80<<(24-(l%4)*8);w[n-2]=Math.floor(l/0x20000000);w[n-1]=(l<<3)>>>0;
+ let h=[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0];
+ for(let i=0;i<n;i+=16){
+  for(let t=0;t<80;t++)x[t]=t<16?w[i+t]:rot(x[t-3]^x[t-8]^x[t-14]^x[t-16],1);
+  let a=h[0],p=h[1],c=h[2],d=h[3],e=h[4];
+  for(let t=0;t<80;t++){
+   const f=t<20?(p&c|~p&d):t<40?(p^c^d):t<60?(p&c|p&d|c&d):(p^c^d),k=[0x5A827999,0x6ED9EBA1,0x8F1BBCDC,0xCA62C1D6][t/20|0];
+   const tmp=(rot(a,5)+(f>>>0)+e+k+x[t])>>>0;e=d;d=c;c=rot(p,30);p=a;a=tmp
+  }
+  h=[(h[0]+a)>>>0,(h[1]+p)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,(h[4]+e)>>>0]
+ }
+ return h.map(v=>v.toString(16).padStart(8,'0')).join('')
+}
+// 指紋：資料去掉 result 後，鍵名排序、不留空白的 JSON，再算 SHA-1。換一個字指紋就變。
+function pgCanon(v){
+ if(Array.isArray(v))return '['+v.map(pgCanon).join(',')+']';
+ if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+pgCanon(v[k])).join(',')+'}';
+ return JSON.stringify(v)
+}
+function pgSha(d){const c={...d};delete c.result;return sha1(pgCanon(c))}
+const pgBlind=()=>PG.d.kind==='blind',pgOne=s=>String(s??'').trim().replace(/\s*[\r\n]+\s*/g,' ');
+const pgStyle=q=>q.type==='style';
+// 逐句題：逐句確認頁的每一題，或其他頁種裡「有 quote、沒給 options」的題（選項自動是 對／改／刪）
+const pgSent=(d,q)=>d.kind==='intent'||(typeof q.quote==='string'&&!!q.quote.trim()&&q.options===undefined);
+function pgOptsOf(d,q){
+ if(pgSent(d,q)&&!Array.isArray(q.options))return PG_INTENT.map(o=>({...o,label:T(o.label),effect:T(o.effect)}));
+ const o=(Array.isArray(q.options)?q.options:[]).map(x=>({label:x?.label,effect:x?.effect||'',image:x?.image}));
+ return q.allowOther===false?o:[...o,{label:T('其他'),effect:T('上面都不合適，寫下你要的做法。'),needText:true,other:true}]
+}
+const pgOpts=q=>pgOptsOf(PG.d,q);
+// 這次要做的事可以只寫文字；沒給編號就自動編 T1、T2…
+const pgTodoOf=d=>(Array.isArray(d.todo)?d.todo:[]).map((t,i)=>typeof t==='string'?{id:'T'+(i+1),text:t}:{id:t?.id??'T'+(i+1),text:t?.text,irreversible:!!t?.irreversible,reason:t?.reason,input:t?.input,output:t?.output,acceptance:t?.acceptance});
+const pgLab=k=>PG.d.labels?.[k]||T({decisions:'AI 已自行決定的事',todo:'這次要做的事',steps:'任務步驟'}[k]);
+function pgImgData(s){
+ const i=s.indexOf(',');if(i<0)return false;const head=s.slice(0,i),body=s.slice(i+1);
+ if(!/;base64$/.test(head))return /^data:image\/svg\+xml/.test(head)&&body.length>0;
+ if(!body.length||body.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(body))return false;
+ try{atob(body.slice(0,4096-4096%4)||body);return true}catch{return false}
+}
+function pgCheck(d){
+ const gN=new Map(),E=[],text=v=>typeof v==='string'&&!!v.trim(),soft=(v,n)=>{if(v!==undefined&&typeof v!=='string')E.push(T('{n}要是文字',{n}))},idOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,16}$/.test(v),okImg=g=>g&&typeof g.src==='string'&&/^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/.test(g.src)&&text(g.alt)&&pgImgData(g.src);
+ if(!d||typeof d!=='object'||Array.isArray(d))return [T('頁面資料不是一個物件')];
+ if(d.lang!==undefined&&d.lang!=='zh'&&d.lang!=='en')E.push(T('lang 只能是 zh 或 en'));
+ if(d.format!=='plansign-page/1')E.push(T('format 要寫 plansign-page/1'));
+ if(!Object.prototype.hasOwnProperty.call(PG_KINDS,d.kind))E.push(T('kind 要是 start、deliver、intent、blind 其中一個'));
+ if(!text(d.title))E.push(T('title（頁名）要有文字'));
+ if(!Number.isInteger(d.round)||d.round<1)E.push(T('round（第幾輪）要是 1 以上的整數'));
+ soft(d.version,'version');soft(d.replyHead,'replyHead');
+ if(d.showReason!==undefined&&typeof d.showReason!=='boolean')E.push(T('showReason 要是 true 或 false'));
+ if(d.labels!==undefined&&(!d.labels||typeof d.labels!=='object'||['decisions','todo','steps'].some(k=>d.labels[k]!==undefined&&!text(d.labels[k]))))E.push(T('labels 要是 {decisions, todo, steps} 的區塊名稱'));
+ if(d.kind!=='blind'&&!text(d.intent?.text))E.push(T('intent.text（我理解你要的是）要有文字'));
+ if(d.intent!==undefined){if(!d.intent||typeof d.intent!=='object')E.push(T('intent 要是物件'));else{soft(d.intent.text,'intent.text');soft(d.intent.because,'intent.because')}}
+ if(d.kind==='deliver'&&!text(d.outcome?.text))E.push(T('交付頁要有 outcome.text（先講成果）'));
+ if(d.outcome?.items!==undefined&&!(Array.isArray(d.outcome.items)&&d.outcome.items.every(text)))E.push(T('outcome.items 要是文字清單'));
+ const ids=new Set(),qs=Array.isArray(d.questions)?d.questions:[];
+ if(!qs.length)E.push(T('questions 至少要有一題'));
+ qs.forEach((q,i)=>{
+  const n=T('第 {i} 題',{i:i+1});
+  if(!q||typeof q!=='object'||Array.isArray(q)){E.push(T('{n}不是物件',{n}));return}
+  if(!idOk(q.id))E.push(T('{n}的 id 只能用英文字母、數字、底線、減號，1 到 16 個字',{n}));
+  else if(ids.has(q.id))E.push(T('題號 {id} 重複',{id:q.id}));else ids.add(q.id);
+  const m=typeof q.id==='string'?q.id:n;
+  if(!text(q.title))E.push(T('{m} 的 title（題目）要有文字',{m}));
+  for(const k of ['short','background','difference','basis','wrongIf','quote','recommend'])soft(q[k],T('{m} 的 {k}',{m,k}));
+  if(q.type!==undefined&&q.type!=='style')E.push(T('{m} 的 type 只能不寫，或寫 style（風格試選）',{m}));
+  if(d.kind==='intent'&&!text(q.quote))E.push(T('{m} 是逐句確認，要有 quote（那一句原話）',{m}));
+  if(q.group!==undefined&&!(pgSent(d,q)&&q.group&&text(q.group.id)&&Number.isInteger(q.n)&&q.n>0&&['label','mark'].every(k=>q.group[k]===undefined||typeof q.group[k]==='string')))E.push(T('{m} 的 group 只用在逐句題（逐句確認頁，或有 quote、沒給 options 的題）：要有 group.id，題目要有 n（第幾句）',{m}));
+  if(q.group&&text(q.group.id)&&Number.isInteger(q.n)){const key=q.group.id+'#'+q.n;if(gN.has(key))E.push(T('{m} 跟 {o} 是同一組（{g}）的同一句 n={n}，句號不能重複',{m,o:gN.get(key),g:q.group.id,n:q.n}));else gN.set(key,q.id)}
+  if(q.why!==undefined&&(!q.why||typeof q.why!=='object'||['goal','cause','change'].some(k=>q.why[k]!==undefined&&typeof q.why[k]!=='string')))E.push(T('{m} 的 why 要是 {goal, cause, change} 三段文字',{m}));
+  if(q.allowOther!==undefined&&typeof q.allowOther!=='boolean')E.push(T('{m} 的 allowOther 要是 true 或 false',{m}));
+  if(!(pgSent(d,q)&&q.options===undefined)){
+   const o=q.options;
+   if(!Array.isArray(o)||o.length<3)E.push(T('{m} 至少要有三個選項',{m}));
+   else{
+    const seen=new Set();
+    o.forEach((x,k)=>{
+     if(!x||typeof x!=='object'||!text(x.label)){E.push(T('{m} 的第 {k} 個選項缺 label',{m,k:k+1}));return}
+     if(seen.has(x.label))E.push(T('{m} 的選項「{l}」重複',{m,l:x.label}));seen.add(x.label);
+     if(x.label.trim()===T('其他')&&q.allowOther!==false)E.push(T('{m} 的選項不能叫「其他」（頁面會自己加）',{m}));
+     if(d.kind==='blind')soft(x.effect,T('{m} 選項「{l}」的 effect',{m,l:x.label}));else if(!text(x.effect))E.push(T('{m} 選項「{l}」要寫 effect（選了會怎樣）',{m,l:x.label}));
+     if(x.image!==undefined&&!okImg(x.image))E.push(T('{m} 選項「{l}」的 image 要有 src（內嵌圖）和 alt',{m,l:x.label}));
+     if(q.type==='style'&&x.image===undefined)E.push(T('{m} 是風格試選，選項「{l}」要有 image',{m,l:x.label}))
+    });
+    if(q.recommend!==undefined&&d.kind!=='blind'){
+     if(!seen.has(q.recommend))E.push(T('{m} 的 recommend 必須和某個選項的 label 一字不差',{m}));
+     if(!PG_CONF.includes(q.confidence))E.push(T('{m} 有建議就要寫 confidence：高、中、低',{m}));
+     if(!text(q.basis))E.push(T('{m} 有建議就要寫 basis（依據）',{m}))
+    }
+   }
+  }
+  if(q.images!==undefined&&!(Array.isArray(q.images)&&q.images.every(okImg)))E.push(T('{m} 的 images 每張要有 src（data:image/… 內嵌圖）和 alt（圖在講什麼）',{m}))
+ });
+ const unit=(list,name)=>list.forEach((x,i)=>{
+  if(!x||!idOk(x.id))E.push(T('第 {i} 件{name}的 id 不合格',{i:i+1,name}));
+  else if(ids.has(x.id))E.push(T('編號 {id} 重複',{id:x.id}));else ids.add(x.id);
+  if(!text(x?.text))E.push(T('第 {i} 件{name}要有 text',{i:i+1,name}));soft(x?.reason,T('{name}的 reason',{name}));for(const f of ['input','output','acceptance'])soft(x?.[f],T('{name}的 {f}',{name,f}))
+ });
+ if(d.decisions!==undefined){if(!Array.isArray(d.decisions))E.push(T('decisions 要是清單'));else unit(d.decisions,T(' AI 決定'))}
+ if(d.todo!==undefined){if(!Array.isArray(d.todo))E.push(T('todo 要是清單'));else unit(pgTodoOf(d),T('要做的事'))}
+ const five=s=>['goal','cause','method','principle','advice'].every(k=>s[k]===undefined||typeof s[k]==='string'),st=s=>s.status===undefined||Object.prototype.hasOwnProperty.call(PG_STATUS,s.status);
+ if(d.steps!==undefined&&!(Array.isArray(d.steps)&&d.steps.every(s=>s&&text(s.title)&&five(s)&&st(s))))E.push(T('steps 每一步要有 title；其餘五欄是文字；status 只能是 done、doing、todo'));
+ if(d.progress!==undefined&&!(Array.isArray(d.progress)&&d.progress.every(s=>s&&text(s.title)&&five(s)&&st(s)&&(s.current===undefined||typeof s.current==='boolean'))))E.push(T('progress 每一件要有 title；status 只能是 done、doing、todo；current 是 true 或 false'));
+ if(d.related!==undefined&&!(Array.isArray(d.related)&&d.related.every(r=>r&&text(r.text)&&['ref','quote'].every(k=>r[k]===undefined||typeof r[k]==='string'))))E.push(T('related 每一件要有 text，ref 和 quote 是文字'));
+ if(d.plan!==undefined){
+  const p=d.plan;
+  if(!p||typeof p!=='object'||!text(p.suggest))E.push(T('plan 要有 suggest（建議用什麼）'));
+  else{soft(p.label,'plan.label');soft(p.why,'plan.why');soft(p.current,'plan.current');
+   if(p.choices!==undefined&&!(Array.isArray(p.choices)&&p.choices.length&&p.choices.every(text)&&new Set(p.choices).size===p.choices.length))E.push(T('plan.choices 要是不重複的文字清單'));
+   if(p.choices&&!text(p.current))E.push(T('plan 有 choices 就要寫 current（目前是哪一個）'))}
+ }
+ if(d.result!==undefined){
+  const r=d.result;
+  if(!r||typeof r!=='object'||Array.isArray(r))E.push(T('result 要是物件'));
+  else{
+   soft(r.at,'result.at');soft(r.next,'result.next');soft(r.wrong,'result.wrong');soft(r.plan,'result.plan');
+   if(r.answers!==undefined&&(!r.answers||typeof r.answers!=='object'))E.push(T('result.answers 要是物件'));
+   if(r.done!==undefined&&!(Array.isArray(r.done)&&r.done.every(text)))E.push(T('result.done（因此做了什麼）要是文字清單'));
+   if(!text(r.wrong)&&!r.answers)E.push(T('result 要有 answers（各題答案）或 wrong（理解有誤的內容）'));
+   else if(!text(r.wrong)&&r.answers&&typeof r.answers==='object'){const miss=(Array.isArray(d.questions)?d.questions:[]).filter(q=>q&&!(r.answers[q.id]&&text(r.answers[q.id].choice)));if(miss.length)E.push(T('result.answers 少了 {ids} 的答案（choice）',{ids:miss.map(q=>q.id).join(T('、'))}))}
+   if(r.consents!==undefined&&!(Array.isArray(r.consents)&&r.consents.every(text)))E.push(T('result.consents（明確同意的不能撤回事項編號）要是文字清單'))
+  }
+ }
+ return E
+}
+const pgBlank=()=>({c:null,t:'',note:'',edit:null,dis:''});
+// 0.10：一個連結就能開頁。資料放在網址 # 後面（不會送到伺服器），先壓縮再轉成網址可用的文字。
+const PG_TITLE0=document.title;
+function pgHashData(){const m=/#p=([A-Za-z0-9_-]+)$/.exec(document.URL);return m?m[1]:''}
+async function pgInflate(b64){
+ const s=b64.replace(/-/g,'+').replace(/_/g,'/'),bin=atob(s+'==='.slice((s.length+3)%4)),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ return new TextDecoder('utf-8',{fatal:true}).decode(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())
+}
+function pgFromHash(){
+ pgInflate(pgHashData()).then(raw=>{pgStart(raw,true);pgRender()},()=>{PG_LANG=/^zh/i.test(navigator.language||'')?'zh':'en';PG={bad:[T('連結裡的頁面資料讀不出來：連結可能被截斷，或這個瀏覽器太舊。請對方重給連結，或改傳整個檔案。')],embedded:true};pgRender()})
+}
+addEventListener('hashchange',()=>{if(pgHashData()&&!($('pagedata')?.textContent||'').trim()){PG=null;window.scrollTo(0,0);pgFromHash()}});
+function pgStart(raw,embedded){
+ let d,errs;
+ try{d=typeof raw==='string'?JSON.parse(raw):raw;PG_LANG=d&&d.lang==='en'?'en':'zh';document.documentElement.lang=PG_LANG==='en'?'en':'zh-Hant';errs=pgCheck(d)}catch{errs=[T('頁面資料不是合格的 JSON')]}
+ if(errs.length){if(!embedded)throw Error(T('頁面資料有 {n} 個問題：',{n:errs.length})+errs.slice(0,3).join(T('；'))+(errs.length>3?'…':''));PG={bad:errs,embedded};return}
+ const sha=pgSha(d);
+ PG={d,sha,embedded,a:{},veto:{},ok:{},plan:d.plan?.current||'',wrong:{on:false,t:''},ro:!!d.result,out:'',copied:null,open:{},kept:false,tab:'main',todo:pgTodoOf(d)};
+ for(const q of d.questions)PG.a[q.id]=pgBlank();
+ if(!d.questions.some(q=>!pgStyle(q)))PG.tab='style';
+ const units=[...(d.decisions||[]),...PG.todo],str=v=>typeof v==='string'?v:'';
+ if(PG.ro){
+  const r=d.result;
+  if(r.wrong)PG.wrong={on:true,t:r.wrong};
+  for(const q of d.questions){const v=r.answers?.[q.id],i=v?pgOpts(q).findIndex(o=>o.label===v.choice):-1;if(i>=0)PG.a[q.id]={c:i,t:str(v.text),note:str(v.note),edit:typeof v.edit==='string'?v.edit:null,dis:str(v.dislike)}}
+  for(const x of units){const v=r.vetoes?.[x.id];if(v)PG.veto[x.id]={on:true,why:str(v.why),edit:str(v.edit)}}
+  for(const x of units)if(x.irreversible&&r.consents?.includes(x.id))PG.ok[x.id]=true;
+  if(r.plan&&d.plan?.choices?.includes(r.plan))PG.plan=r.plan
+ }else pgLoadKept(units)
+}
+// 暫存只是方便：讀不到、寫不進都照常作答
+function pgKeep(){
+ if(!PG||PG.bad||PG.ro)return;
+ try{localStorage.setItem('plansign-page-'+PG.sha,JSON.stringify({v:2,a:PG.a,veto:PG.veto,ok:PG.ok,plan:PG.plan,wrong:PG.wrong}));PG.kept=true}catch{PG.kept=false}
+}
+function pgLoadKept(units){
+ try{
+  const k=JSON.parse(localStorage.getItem('plansign-page-'+PG.sha)||'null'),str=v=>typeof v==='string'?v:'';PG.kept=true;if(!k||k.v!==2)return;
+  for(const q of PG.d.questions){const v=k.a?.[q.id];if(v&&(v.c===null||Number.isInteger(v.c)&&v.c>=0&&v.c<pgOpts(q).length))PG.a[q.id]={c:v.c,t:str(v.t),note:str(v.note),edit:typeof v.edit==='string'?v.edit:null,dis:str(v.dis)}}
+  for(const x of units){const v=k.veto?.[x.id];if(v&&v.on===true)PG.veto[x.id]={on:true,why:str(v.why),edit:str(v.edit)}}
+  for(const x of units)if(x.irreversible&&k.ok?.[x.id]===true)PG.ok[x.id]=true;
+  if(PG.d.plan?.choices?.includes(k.plan))PG.plan=k.plan;
+  if(k.wrong&&typeof k.wrong.on==='boolean')PG.wrong={on:k.wrong.on,t:str(k.wrong.t)}
+ }catch{PG.kept=false}
+}
+function pgDone(q){const a=PG.a[q.id],o=a.c===null?null:pgOpts(q)[a.c];return !!o&&(!o.needText||!!a.t.trim())}
+const pgLeft=()=>PG.d.questions.filter(q=>!pgDone(q));
+const pgVetoList=()=>[...(PG.d.decisions||[]).map(x=>({k:'decisions',x})),...PG.todo.map(x=>({k:'todo',x}))].filter(u=>PG.veto[u.x.id]?.on);
+const pgVetoBad=()=>pgVetoList().filter(u=>{const v=PG.veto[u.x.id];return !v.why.trim()&&!v.edit.trim()});
+// 不能撤回的事：沒否決也不算同意，要逐件按「我明確同意」（0.10 起）
+const pgRedUnits=()=>[...(PG.d.decisions||[]).map(x=>({k:'decisions',x})),...PG.todo.map(x=>({k:'todo',x}))].filter(u=>u.x.irreversible&&!PG.veto[u.x.id]?.on);
+const pgRedLeft=()=>pgRedUnits().filter(u=>!PG.ok[u.x.id]);
+const pgRedOk=()=>pgRedUnits().filter(u=>PG.ok[u.x.id]);
+const pgPlanChanged=()=>!!PG.d.plan?.choices&&PG.plan!==PG.d.plan.current;
+// 一題的答案怎麼寫進回覆：改過選項文字的標（改過）；「其他」「改」帶上自己寫的字
+// 回覆裡的事項名稱：中文 24 字、英文 60 字，超過加 …
+const pgCut=t=>{const n=PG_LANG==='en'?60:24;return t.length>n?t.slice(0,n)+'…':t};
+function pgAnswer(q){
+ const a=PG.a[q.id],o=pgOpts(q)[a.c];if(!o)return '';
+ if(o.needText)return o.label+T('：')+pgOne(a.t);
+ const e=a.edit===null?'':pgOne(a.edit);
+ return e&&e!==pgOne(o.label)?e+T('（改過）'):pgOne(o.label)
+}
+function pgReply(){
+ const d=PG.d,ver=T('版本｜')+(d.version?pgOne(d.version)+'｜':'')+'sha1:'+PG.sha;
+ if(PG.wrong.on)return T('理解有誤：')+pgOne(PG.wrong.t)+'\n'+ver;
+ const L=[(d.replyHead?pgOne(d.replyHead):T('Plansign 回覆'))+'｜'+pgOne(d.title)+T('｜第 {n} 輪',{n:d.round})],notes=[],groups=new Map();
+ for(const q of d.questions){
+  const a=PG.a[q.id],o=pgOpts(q)[a.c];if(!o)continue;
+  if(q.group){
+   if(!groups.has(q.group.id))groups.set(q.group.id,[[q.group.id,q.group.label,q.group.mark].filter(Boolean).map(pgOne).join(' ')]);
+   groups.get(q.group.id).push(q.n+(o.needText?' '+o.label+T('：')+pgOne(a.t):' '+o.label))
+  }else{
+   L.push(q.id+(q.short?' '+(PG_LANG==='en'?pgOne(q.short).replace(/[：:]+/g,'').trim():q.short.replace(/[\s：:]+/g,'')):'')+T('：')+pgAnswer(q));
+   if(pgStyle(q)&&a.dis.trim())L.push(T('最不喜歡 {id}：',{id:q.id})+pgOne(a.dis))
+  }
+  if(a.note.trim())notes.push(T('補充 {id}：',{id:q.id})+pgOne(a.note))
+ }
+ for(const g of groups.values())L.push(...g);
+ L.push(...notes);
+ for(const u of pgRedOk()){const name=pgOne(u.x.text);L.push(T('明確同意｜{lab}第{id}件（{name}）不能撤回，照做。',{lab:pgLab(u.k),id:u.x.id,name:pgCut(name)}))}
+ for(const u of pgVetoList()){
+  const v=PG.veto[u.x.id],name=pgOne(u.x.text),parts=[];
+  if(v.why.trim())parts.push(T('原因：')+pgOne(v.why));if(v.edit.trim())parts.push(T('改成：')+pgOne(v.edit));
+  L.push(T('否決｜{lab}第{id}件（{name}）不要。',{lab:pgLab(u.k),id:u.x.id,name:pgCut(name)})+(parts.length?T('#sep')+parts.join(T('；')):''))
+ }
+ if(pgPlanChanged())L.push(T('方案變了：')+pgOne(d.plan.current)+' → '+pgOne(PG.plan));
+ L.push(ver);return L.join('\n')
+}
+function pgStatus(){
+ const d=PG.d,n=d.questions.length,left=pgLeft(),x=n-left.length;
+ if(PG.ro)return {kind:'done',icon:'check',head:T('這一頁已經答完'),sub:T('內容只能看，不能再改'),go:''};
+ if(PG.wrong.on)return {kind:'stop',icon:'alert',head:T('先不答題：等你寫哪裡理解錯'),sub:T('寫好後按最下面的「複製回覆」'),go:''};
+ if(!left.length)return {kind:'done',icon:'check',head:T('等你定 {n} 題，已答 {x} 題',{n,x}),sub:T('都答完了，按最下面的「複製回覆」'),go:T('去複製')};
+ return {kind:'you',icon:'target',head:T('等你定 {n} 題，已答 {x} 題',{n,x}),sub:T('已答 {x}／共 {n}　下一題：',{n,x})+left[0].id+(left[0].short?' '+left[0].short:''),go:T('下一題未答')}
+}
+function pgBar(){
+ const s=pgStatus();
+ return `<div class="frame">`+btn('pgNext',`<span class="nowIc">${ic(s.icon)}</span><span class="nowTx"><b><i>${T('現在')}</i>${esc(s.head)}</b><small>${esc(s.sub)}</small></span>${s.go?`<span class="nowGo">${esc(s.go)}${ic('right')}</span>`:''}`,'nowBar '+s.kind,'',`id="pgBar" aria-label="${esc(s.head)}${T('。')}${esc(s.sub)}"`)+`</div>`
+}
+function pgFoot(){
+ if(PG.ro)return `<div class="frame row"><span class="pgFootNote">${ic('lock')}${T('這一頁已經答完，內容不能再改。')}</span></div>`;
+ const left=pgLeft().length,bad=pgVetoBad().length,red=pgRedLeft().length;
+ const label=PG.wrong.on?T('複製回覆（理解有誤）'):left?T('複製回覆（還差 {n} 題）',{n:left}):red?T('複製回覆（還差 {n} 件同意）',{n:red}):T('複製回覆');
+ return `<div class="frame row">${!PG.wrong.on&&left?btn('pgNext',T('下一題未答#foot')+ic('down'),'outline'):''}${btn('pgCopy',ic('copy')+label,'primary'+(!PG.wrong.on&&(left||bad||red)?' pgWait':''))}</div>`
+}
+const pgRO=()=>PG.ro||PG.wrong.on;
+const pgOpenAttr=(k,def=false)=>(PG.open[k]??def)?' open':'';
+function pgArea(kind,k,value,label,ph,ro=pgRO()){
+ return `<label class="field"><span class="label">${esc(label)}</span><textarea data-pg="${kind}" data-k="${esc(k)}" placeholder="${esc(ph)}"${ro?' readonly':''}>${esc(value)}</textarea></label>`
+}
+const pgTabOf=q=>pgStyle(q)?'style':'main',pgTabs=()=>PG.d.questions.some(pgStyle)&&PG.d.questions.some(q=>!pgStyle(q));
+function pgCard(q){
+ const a=PG.a[q.id],opts=pgOpts(q),blind=pgBlind(),ok=pgDone(q),off=pgRO(),cur=a.c===null?null:opts[a.c],rec=!blind&&q.recommend!==undefined,style=pgStyle(q),show=rec&&PG.d.showReason;
+ const o=opts.map((x,i)=>{
+  const isRec=rec&&x.label===q.recommend,sel=a.c===i,pic=style&&x.image?`<img class="pgPicImg" src="${esc(x.image.src)}" alt="${esc(x.image.alt)}">`:'';
+  return btn('pgOpt',`${pic}<span class="radio"></span><span class="optLabel">${esc(x.label)}${isRec?'<span class="kind">'+T('建議')+'</span>':''}${x.effect?`<small>${esc(x.effect)}</small>`:''}</span>`,'option '+(pic?'pgPic ':'')+(isRec?'rec ':'')+(sel?'sel':''),q.id+'|'+i,`aria-pressed="${sel}"${off?' disabled':''}`)
+ }).join('');
+ const need=cur?.needText?pgArea('t',q.id,a.t,cur.other?T('你要的做法（要寫才算答完）'):T('改成怎樣（要寫才算答完）'),cur.other?T('寫下你要怎麼做'):T('寫下你要的說法')):'';
+ // 自行調整選項文字：選了一般選項才出現；改過的字會取代選項原文寫進回覆
+ const edit=cur&&!cur.needText&&!pgSent(PG.d,q)&&!(PG.ro&&a.edit===null)?(a.edit===null?btn('pgEditOpt',ic('edit')+T('調整這個選項的文字'),'text pgEditBtn',q.id,off?'disabled':''):pgArea('edit',q.id,a.edit,T('調整選項文字（改過的字會寫進回覆）'),T('照你要的說法改'))+(off?'':btn('pgEditOff',T('不調整，用原來的選項'),'text pgEditBtn',q.id))):'';
+ const dis=style&&cur&&!(PG.ro&&!a.dis)?pgArea('dis',q.id,a.dis,T('這個風格裡，哪裡最不喜歡？（可留空）'),T('例如：字太小、顏色太暗')):'';
+ const imgs=q.images?.length?`<div class="pgThumbs">${q.images.map((g,i)=>`<figure>${btn('pgZoom',`<img src="${esc(g.src)}" alt="${esc(g.alt)}">`,'pgThumb',q.id+'|'+i,`aria-label="${T('放大看圖：')}${esc(g.alt)}"`)}${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}</figure>`).join('')}</div>`:'';
+ const lead=show?`<p class="pgRec"><b>${T('建議')}</b>${esc(q.recommend)}<b>${T('為什麼')}</b>${esc(q.basis)}</p>${q.wrongIf?`<p class="pgDiff"><b>${T('這個建議什麼情況會錯')}</b>${esc(q.wrongIf)}</p>`:''}`:'';
+ const w=q.why||{},whyRows=(rec&&!show?pair(T('建議'),q.recommend)+pair(T('把握'),q.confidence+T('：')+q.basis)+(q.wrongIf?pair(T('可能會錯'),q.wrongIf):''):rec?pair(T('把握'),q.confidence):'')+(w.goal?pair(T('目的'),w.goal):'')+(w.cause?pair(T('原因'),w.cause):'')+(w.change?pair(T('改變'),w.change):'');
+ const why=whyRows?`<details class="whyMore" data-pgfold="why-${esc(q.id)}"${pgOpenAttr('why-'+q.id)}><summary><span>${show?T('詳細說明'):rec?T('為什麼這樣建議'):T('這一題的目的和原因')}</span>${rec?badge(T('把握{c}',{c:q.confidence}),q.confidence==='高'||q.confidence==='high'?'done':q.confidence==='低'||q.confidence==='low'?'wait':''):''}${ic('down')}</summary><div class="stack">${whyRows}</div></details>`:'';
+ const note=PG.ro&&!a.note?'':`<details data-pgfold="note-${esc(q.id)}"${pgOpenAttr('note-'+q.id,!!a.note)}><summary><span>${ic('edit')} ${T('補充我的要求')}</span>${ic('down')}</summary><div class="stack">${pgArea('note',q.id,a.note,T('補充（可不填）'),T('有別的要求或條件就寫在這裡'))}</div></details>`;
+ return `<section class="card pq${ok?' done':''}" id="pq-${esc(q.id)}" aria-labelledby="pqt-${esc(q.id)}"${pgTabs()&&pgTabOf(q)!==PG.tab?' hidden':''}><div class="between"><span class="pqNo"><b>${esc(q.id)}</b>${esc(q.short||'')}</span><span id="pqb-${esc(q.id)}">${badge(ok?T('已答'):T('待回答'),ok?'done':'wait')}</span></div>`+
+  `<h2 id="pqt-${esc(q.id)}" tabindex="-1">${esc(q.title)}</h2>${lead}${q.quote?`<blockquote class="pgQuote">${esc(q.quote)}</blockquote>`:''}${q.background?`<p class="pgBg">${esc(q.background)}</p>`:''}${q.difference?`<p class="pgDiff"><b>${T('對你的差別')}</b>${esc(q.difference)}</p>`:''}${imgs}`+
+  `<div class="stack choices${style?' pgPics':''}" role="group" aria-label="${esc(T('{id} 的選項',{id:q.id}))}">${o}</div>${need}${edit}${dis}${why}${note}</section>`
+}
+// AI 決定和要做的事：每件一個否決鍵；按了要寫原因或改成什麼，至少一欄
+function pgUnit(x){
+ const v=PG.veto[x.id],on=!!v?.on,off=pgRO();
+ return `<div class="decisionItem${on?' vetoed':''}" id="pgd-${esc(x.id)}"><h3><span class="pgDecNo">${esc(x.id)}</span>${x.irreversible?'<span class="pgRed">'+T('不能撤回')+'</span>':''}${esc(x.text)}</h3>${x.reason?`<p class="small">${T('原因：')}${esc(x.reason)}</p>`:''}${[['input','用到：'],['output','要交：'],['acceptance','怎樣算完成：']].map(([f,l])=>x[f]?`<p class="small pgUnitMore"><b>${T(l)}</b>${esc(x[f])}</p>`:'').join('')}`+
+  (PG.ro&&!on?(x.irreversible&&PG.ok[x.id]?'<p class="small pgOkNote">'+T('你明確同意了這件。')+'</p>':''):`<div class="row wrap">${x.irreversible&&!on?btn('pgOk',PG.ok[x.id]?T('已明確同意（按一下取消）'):T('我明確同意'),'pgChip pgOkBtn'+(PG.ok[x.id]?' sel':''),x.id,`aria-pressed="${!!PG.ok[x.id]}"${off?' disabled':''}`):''}${btn('pgVeto',on?T('取消否決'):T('否決'),'pgChip'+(on?' sel':''),x.id,`aria-pressed="${on}"${off?' disabled':''}`)}${on?'<span class="small pgVetoHint">'+T('原因、改成什麼，至少寫一欄')+'</span>':''}</div>`)+
+  (on?pgArea('why',x.id,v.why,T('否決的原因'),T('為什麼不要這樣'))+pgArea('vedit',x.id,v.edit,T('改成什麼'),T('你要改成怎樣')):'')+`</div>`
+}
+const pgUnitSub=(list,tail)=>{const n=list.filter(x=>PG.veto[x.id]?.on).length,red=list.filter(x=>x.irreversible).length,wait=list.filter(x=>x.irreversible&&!PG.veto[x.id]?.on&&!PG.ok[x.id]).length;return T('{n} 件',{n:list.length})+(red?T('，{r} 件不能撤回',{r:red})+(wait?T('（{w} 件等你明確同意）',{w:wait}):''):'')+(n?T('，你否決了 {v} 件',{v:n}):T(tail))};
+function pgFolds(){
+ const d=PG.d,out=[],box=(k,title,sub,body,cls='')=>`<details class="card pgFold ${cls}" data-pgfold="${k}"${pgOpenAttr(k)}><summary><h3>${esc(title)}</h3><small>${esc(sub)}</small>${ic('down')}</summary><div class="stack">${body}</div></details>`;
+ const five=s=>[['目的','goal'],['原因','cause'],['做法','method'],['原理','principle'],['建議#advice','advice']].filter(p=>s[p[1]]).map(p=>pair(T(p[0]),s[p[1]])).join(''),stb=s=>s.status?badge(T(PG_STATUS[s.status][0]),PG_STATUS[s.status][1]):'';
+ if(d.decisions?.length)out.push(box('dec',pgLab('decisions'),pgUnitSub(d.decisions,'，不同意可否決'),d.decisions.map(pgUnit).join(''),d.decisions.some(x=>x.irreversible)?'hasRed':''));
+ if(PG.todo.length)out.push(box('todo',pgLab('todo'),pgUnitSub(PG.todo,'，不同意可否決'),PG.todo.map(pgUnit).join(''),PG.todo.some(x=>x.irreversible)?'hasRed':''));
+ if(d.steps?.length){const n=d.steps.filter(s=>s.status==='done').length;out.push(box('steps',pgLab('steps'),T('{n} 步',{n:d.steps.length})+(d.steps.some(s=>s.status)?T('，完成 {d} 步',{d:n}):''),d.steps.map((s,i)=>`<details class="pgStep" data-pgfold="step-${i}"${pgOpenAttr('step-'+i)}><summary><span><b>${i+1}</b> ${esc(s.title)}</span>${stb(s)}${ic('down')}</summary><div class="stack">${five(s)}</div></details>`).join('')))}
+ if(d.progress?.length){const c=d.progress.findIndex(s=>s.current);out.push(box('progress',T('進度'),(c>=0?T('現在是第 {c} 件，',{c:c+1}):'')+T('共 {n} 件',{n:d.progress.length}),d.progress.map((s,i)=>`<details class="pgStep${s.current?' pgCurrent':''}" data-pgfold="prog-${i}"${pgOpenAttr('prog-'+i)}><summary><span><b>${i+1}</b> ${esc(s.title)}</span>${s.current?badge(T('目前這件'),'now'):''}${stb(s)}${ic('down')}</summary><div class="stack">${five(s)||'<p class="small">'+T('這一件沒有附說明。')+'</p>'}</div></details>`).join('')))}
+ if(d.related?.length)out.push(box('related',T('跟這次有關的決定和原話'),T('{n} 件',{n:d.related.length}),d.related.map(r=>`<div class="pgRel">${r.ref?`<span class="pgDecNo">${esc(r.ref)}</span>`:''}<p>${esc(r.text)}</p>${r.quote?`<blockquote class="pgQuote">${esc(r.quote)}</blockquote>`:''}</div>`).join('')));
+ return out.join('')
+}
+// 回覆預覽：送出前列出每題選了什麼，每題可回去改；模型與方案放在旁邊，不用點就看得到
+function pgPreview(){
+ if(PG.ro||PG.wrong.on)return '';
+ const d=PG.d,rows=d.questions.map(q=>{const ok=pgDone(q),a=PG.a[q.id],o=pgOpts(q)[a.c];
+  return `<div class="pgRow${ok?'':' miss'}"><span class="pgRowQ"><b>${esc(q.id)}</b>${esc(q.short||'')}</span><span class="pgRowA">${ok?esc(q.group?o.label+(o.needText?T('：')+pgOne(a.t):''):pgAnswer(q)):T('還沒答')}</span>${btn('pgEdit',ok?T('修改'):T('去回答'),'text',q.id,`aria-label="${ok?T('修改'):T('去回答')} ${esc(q.id)}"`)}</div>`}).join('');
+ const vetoes=pgVetoList().map(u=>`<div class="pgRow"><span class="pgRowQ"><b>${esc(u.x.id)}</b>${T('否決')}</span><span class="pgRowA">${esc(pgOne(u.x.text))}</span>${btn('pgEditUnit',T('修改'),'text',u.x.id,`aria-label="${T('修改')} ${esc(u.x.id)}"`)}</div>`).join('');
+ const p=d.plan,plan=p?`<div class="pgPlan" id="pgPlan"><p><b>${esc(p.label||T('建議的做法'))}</b>${esc(p.suggest)}</p>${p.why?`<p class="small">${esc(p.why)}</p>`:''}${p.choices?`<div class="pgPlanNow"><span class="small">${T('目前方案（可改）')}</span><div class="row wrap">${p.choices.map(c=>btn('pgPlan',esc(c),'pgChip'+(PG.plan===c?' sel':''),c,`aria-pressed="${PG.plan===c}"`)).join('')}</div></div>`:p.current?`<p class="small">${T('目前方案：')}${esc(p.current)}</p>`:''}</div>`:'';
+ const oks=pgRedOk().map(u=>`<div class="pgRow"><span class="pgRowQ"><b>${esc(u.x.id)}</b>${T('明確同意')}</span><span class="pgRowA">${esc(pgOne(u.x.text))}</span>${btn('pgEditUnit',T('修改'),'text',u.x.id,`aria-label="${T('修改')} ${esc(u.x.id)}"`)}</div>`).join(''),redN=pgRedLeft().length;
+ const units=(d.decisions?.length||0)+PG.todo.length,hint=units?`<p class="small pgUnitHint">${T('另有 {u} 件已決定或要做的事，沒否決就是照做',{u:units})}${redN?T('；其中 {r} 件不能撤回，要你逐件明確同意',{r:redN}):''}${T('。')}${btn('pgSee',T('去看'),'text')}</p>`:'';
+ return `<section class="card pgPrev" id="pgPrev" aria-label="${T('回覆預覽')}"><div class="between"><h2>${T('回覆預覽')}</h2>${badge(pgLeft().length?T('還差 {n} 題',{n:pgLeft().length}):redN?T('還差 {n} 件同意',{n:redN}):T('可以複製了'),pgLeft().length||redN?'wait':'done')}</div><div class="pgRows">${rows}${oks}${vetoes}</div>${hint}${plan}</section>`
+}
+function pgOutBox(){
+ if(!PG.out)return '';
+ const lines=PG.out.split('\n').length;
+ return `<section class="card pgOut" id="pgOut" aria-live="polite"><div class="${PG.copied===false?'caution':'ok'}"><b>${PG.copied===null?T('正在複製…'):PG.copied?T('已複製回覆。'):T('這裡不能自動複製。')}</b><p>${PG.copied===false?T('請按「全選文字」，再長按文字選「複製」，回到對話貼上。'):T('回到對話貼上、送出，就完成了。')}</p></div><textarea id="pgOutText" readonly rows="${Math.min(18,lines+3)}" aria-label="${T('要貼回對話的回覆')}">${esc(PG.out)}</textarea>${btn('pgSelect',ic('copy')+T('全選文字'),'outline')}</section>`
+}
+function pgResultBox(){
+ const r=PG.d.result;if(!r)return '';
+ return `<section class="card pgResult" id="pgResult"><div class="between"><h2>${r.wrong?T('這一頁回報了「理解有誤」'):T('這一頁已經答完')}</h2>${badge(T('唯讀'),'done')}</div>${r.at?`<p class="small">${esc(r.at)}</p>`:''}${r.next?`<div class="note"><b>${T('下一步')}</b><p>${esc(r.next)}</p></div>`:''}<h3>${T('你當時選的')}</h3><pre class="pgPre">${esc(pgReply())}</pre>${r.done?.length?`<h3>${T('因此做了什麼')}</h3><ul class="pgList" id="pgDid">${r.done.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>`
+}
+function pgTabBar(){
+ if(!pgTabs())return '';
+ const n=t=>PG.d.questions.filter(q=>pgTabOf(q)===t),lab=t=>(t==='main'?T('本輪確認'):T('風格試選'))+' '+n(t).filter(pgDone).length+T('／')+n(t).length;
+ return `<div class="pgTabs" role="tablist" aria-label="${T('題目分頁')}">${['main','style'].map(t=>btn('pgTab',lab(t),'pgTabBtn'+(PG.tab===t?' sel':''),t,`role="tab" aria-selected="${PG.tab===t}"`)).join('')}</div>`
+}
+function pgRender(){
+ document.body.dataset.view='page';
+ const exit=PG.embedded?'':btn('pgExit',ic('back')+T(window.PG_LITE?'換一頁':'回到任務'),'','',`aria-label="${T(window.PG_LITE?'換一頁':'回到任務')}"`),helpBtn=btn('pgHelp',ic('guide'),'icon','',`aria-label="${T('這一頁怎麼用')}"`);
+ if(PG.bad){
+  document.title=T('Plansign · 頁面資料有問題');
+  $('tools').innerHTML=exit;$('intro').innerHTML='';$('track').innerHTML='';$('foot').innerHTML='';
+  $('main').innerHTML=`<section class="card pgBad" role="alert"><h2>${T('這一頁的資料有問題，沒辦法作答')}</h2><p>${T('請把這個畫面截圖，交給出這一頁的人。')}</p><ol class="pgList">${PG.bad.slice(0,20).map(e=>`<li>${esc(e)}</li>`).join('')}</ol>${PG.bad.length>20?`<p class="small">${T('還有 {n} 個問題沒列出。',{n:PG.bad.length-20})}</p>`:''}</section>`;
+  return
+ }
+ const d=PG.d;
+ document.title=d.title+T(' · 第 {n} 輪 · Plansign',{n:d.round});
+ $('tools').innerHTML=`<span id="save" class="${PG.ro||PG.kept?'':'bad'}" title="${T('暫存只在這台裝置')}">${ic(PG.ro?'lock':PG.kept?'check':'alert')}${PG.ro?T('唯讀'):PG.kept?T('已暫存'):T('不暫存')}</span>`+helpBtn+exit;
+ $('intro').innerHTML=`<div class="pgHead"><h1>${esc(d.title)}</h1>${badge(T(PG_KINDS[d.kind]),'now')}${badge(T('第 {n} 輪',{n:d.round}))}${d.version?`<span class="badge pgVer">${esc(d.version)}</span>`:''}</div>`;
+ $('track').innerHTML=pgBar();
+ const outcome=d.outcome?.text?`<section class="card pgOutcome"><h2>${ic('check')}${T('成果')}</h2><p class="pgSay">${esc(d.outcome.text)}</p>${d.outcome.items?.length?`<ul class="pgList">${d.outcome.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>`:'';
+ const it=d.intent,intent=it?.text?`<section class="card pgIntent" id="pgIntent"><div class="between"><h2>${T('我理解你要的是')}</h2>${PG.ro||PG.wrong.on?'':btn('pgWrong',ic('edit')+T('理解有誤#btn'),'text')}</div><p class="pgSay">${esc(it.text)}</p>${it.because?`<p class="pgBg">${T('因為：')}${esc(it.because)}</p>`:''}`+
+  (PG.wrong.on?`<div class="warning pgWrongBox"><b>${ic('alert')}${T('你說這段理解有誤')}</b><p>${PG.ro?T('當時寫的是：'):T('先不用答題。寫下哪裡不對，再按最下面的「複製回覆」貼回對話。')}</p>${pgArea('wrong','',PG.wrong.t,T('哪裡理解錯了？正確的是什麼？'),T('例如：我要的不是改短，是改成兩頁'),PG.ro)}${PG.ro?'':btn('pgWrongOff',T('理解沒錯，回去答題'),'outline')}</div>`:'')+`</section>`:'';
+ const blindNote=pgBlind()?`<div class="note pgBlindNote">${ic('lock')}${T('這是盲測：每個選項都不加提示，照你自己的感覺選。')}</div>`:'';
+ const qs=`<div id="pgTabSlot">${pgTabBar()}</div><div class="pgQs${PG.wrong.on&&!PG.ro?' off':''}" id="pgQs">${d.questions.map(pgCard).join('')}</div>`;
+ // 題目在前；已答版把作答區收起來，最上面只留結果
+ const body=PG.ro?`<details class="card pgFold" data-pgfold="roqs"${pgOpenAttr('roqs')}><summary><h3>${T('當時的題目和答案')}</h3><small>${T('{n} 題，點開看',{n:d.questions.length})}</small>${ic('down')}</summary><div class="stack">${blindNote}${qs}</div></details>`:blindNote+qs;
+ $('main').innerHTML=`<div class="pgMain">${pgResultBox()}${outcome}${intent}${body}${pgFolds()}<div id="pgPrevSlot">${pgPreview()}</div><div id="pgOutSlot">${pgOutBox()}</div><p class="small row top offline">${ic('lock')}${T('這一頁不會傳送資料。答案要靠你複製回覆、貼回對話。')}</p></div>`;
+ $('foot').innerHTML=pgFoot()
+}
+// 只更新變動的地方，不整頁重畫：題目再多也不會跳動或掉字
+function pgTouch(){
+ if(PG.out){PG.out='';PG.copied=null;const s=$('pgOutSlot');if(s)s.innerHTML=''}
+ $('track').innerHTML=pgBar();$('foot').innerHTML=pgFoot();$('pgPrevSlot').innerHTML=pgPreview();
+ const tabs=$('pgTabSlot');if(tabs&&pgTabs())tabs.innerHTML=pgTabBar();
+ pgKeep();
+ const sv=$('save');if(sv&&!PG.kept){sv.className='bad';sv.innerHTML=ic('alert')+T('不暫存')}
+}
+function pgMark(q){const ok=pgDone(q),b=$('pqb-'+q.id);if(b)b.innerHTML=badge(ok?T('已答'):T('待回答'),ok?'done':'wait');$('pq-'+q.id)?.classList.toggle('done',ok)}
+function pgShowTab(t){
+ if(!pgTabs()||PG.tab===t)return;
+ PG.tab=t;for(const q of PG.d.questions){const el=$('pq-'+q.id);if(el)el.hidden=pgTabOf(q)!==t}
+ $('pgTabSlot').innerHTML=pgTabBar()
+}
+function pgGo(id){
+ const q=PG.d.questions.find(q=>q.id===id);if(!q)return;
+ pgShowTab(pgTabOf(q));
+ const el=$('pq-'+id);if(!el)return;
+ el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ $('pqt-'+id)?.focus({preventScroll:true})
+}
+function pgOpenFold(k){PG.open[k]=true;const f=document.querySelector(`[data-pgfold="${k}"]`);if(f)f.open=true;return f}
+function pgNext(){
+ if(PG.ro)return;
+ if(PG.wrong.on){const t=document.querySelector('[data-pg=wrong]');t?.scrollIntoView({block:'center'});t?.focus({preventScroll:true});return}
+ const left=pgLeft();
+ if(!left.length){const b=$('foot').querySelector('[data-a=pgCopy]');b?.focus();return toast(T('都答完了，按「複製回覆」。'))}
+ const line=($('track').getBoundingClientRect().bottom||0)+60; // 已經貼在現況列下面的那一題算「現在這題」，往下找
+ const here=left.filter(q=>!pgTabs()||pgTabOf(q)===PG.tab);
+ const t=here.find(q=>$('pq-'+q.id).getBoundingClientRect().top>line)||left.find(q=>!here.includes(q))||left[0];
+ pgGo(t.id)
+}
+function pgCopy(){
+ if(PG.ro)return;
+ if(PG.wrong.on){
+  if(!PG.wrong.t.trim()){const t=document.querySelector('[data-pg=wrong]');t?.focus();throw Error(T('請先寫下哪裡理解錯了。'))}
+ }else{
+  const left=pgLeft();
+  if(left.length){pgGo(left[0].id);throw Error(T('還有 {n} 題沒答，先帶你到 {id}。',{n:left.length,id:left[0].id}))}
+  const red=pgRedLeft();
+  if(red.length){const u=red[0];pgOpenFold(u.k==='decisions'?'dec':'todo');$('pgd-'+u.x.id)?.scrollIntoView({block:'center'});$('pgd-'+u.x.id)?.querySelector('[data-a=pgOk]')?.focus({preventScroll:true});throw Error(T('{id} 不能撤回：要按「我明確同意」，或按「否決」。還有 {n} 件。',{id:u.x.id,n:red.length}))}
+  const bad=pgVetoBad();
+  if(bad.length){const u=bad[0];pgOpenFold(u.k==='decisions'?'dec':'todo');$('pgd-'+u.x.id)?.scrollIntoView({block:'center'});$('pgd-'+u.x.id)?.querySelector('textarea')?.focus({preventScroll:true});throw Error(T('{id} 按了否決，要寫原因或改成什麼，至少一欄。',{id:u.x.id}))}
+ }
+ const text=pgReply();PG.out=text;PG.copied=null;
+ const show=ok=>{
+  if(PG?.out!==text)return;
+  PG.copied=ok;$('pgOutSlot').innerHTML=pgOutBox();$('pgOut').scrollIntoView({block:'center'});
+  if(ok)toast(T('已複製回覆，回到對話貼上。'));else{const o=$('pgOutText');o.focus();o.select()}
+ };
+ $('pgOutSlot').innerHTML=pgOutBox();
+ try{navigator.clipboard.writeText(text).then(()=>show(true),()=>show(false))}catch{show(false)}
+}
+function pgRedraw(q,focus){
+ const el=$('pq-'+q.id),y=el.getBoundingClientRect().top;el.outerHTML=pgCard(q);
+ const now=$('pq-'+q.id);window.scrollBy(0,now.getBoundingClientRect().top-y);pgTouch();
+ now.querySelector(focus)?.focus({preventScroll:true})
+}
+function pgAct(a,k,b){
+ if(a==='pgOpen')return modal('確認頁模式',`<div class="note">一頁多題、一次答完。答完按「複製回覆」，把文字貼回對話。這裡的答案不會寫進任務進度。</div>${btn('pgSample',ic('list')+'看 6 題範例','soft full')}<label class="field"><span class="label">或貼上頁面資料</span><textarea id="pgRaw" placeholder="貼上出頁的人給你的頁面資料（JSON）"></textarea></label>`,btn('close','取消','outline')+btn('pgLoad','開啟這一頁','primary'));
+ if(a==='pgSample'||a==='pgLoad'){
+  const raw=a==='pgSample'?PG_SAMPLE:val('pgRaw');need(raw,'請先貼上頁面資料。');
+  pgStart(raw,false);if($('dlg').open)$('dlg').close();window.scrollTo(0,0);return pgRender()
+ }
+ if(!PG)return;
+ if(a==='pgExit'){if(PG.embedded)return;PG=null;delete document.body.dataset.view;document.title=PG_TITLE0;window.scrollTo(0,0);return render()}
+ if(a==='pgHelp')return modal(T('這一頁怎麼用'),`<ol class="pgList">${['最上面那一列寫現在等你定幾題、答了幾題。按它會帶你到下一題還沒答的。','每題點一個選項。都不合適就選「其他」，寫下你要的做法。','覺得上面那段「我理解你要的是」不對，按「理解有誤」，寫哪裡不對，不用答題。','答完看最下面的「回覆預覽」，要改就按那一題的「修改」。','按「複製回覆」，回到對話貼上、送出，就完成了。'].map(t=>'<li>'+T(t)+'</li>').join('')}</ol><div class="note">${T('這一頁不會傳送資料。沒貼回對話，對方就收不到你的答案。')}</div>`,btn('close',T('知道了'),'primary'));
+ if(PG.bad)return;
+ if(a==='pgNext')return pgNext();
+ if(a==='pgCopy')return pgCopy();
+ if(a==='pgSelect'){const o=$('pgOutText');o.focus();o.select();o.setSelectionRange(0,o.value.length);return}
+ if(a==='pgZoom'){const [id,i]=k.split('|'),g=PG.d.questions.find(q=>q.id===id)?.images?.[+i];if(g)modal(g.caption||T('附圖'),`<img class="pgBig" src="${esc(g.src)}" alt="${esc(g.alt)}"><p class="small">${esc(g.alt)}</p>`,btn('close',T('關閉'),'primary'));return}
+ if(a==='pgTab'){pgShowTab(k);$('pgTabSlot').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true});return}
+ if(a==='pgEdit'){if(PG.ro)pgOpenFold('roqs');return pgGo(k)}
+ if(a==='pgSee'||a==='pgEditUnit'){
+  const isDec=a==='pgSee'?!!PG.d.decisions?.length:(PG.d.decisions||[]).some(x=>x.id===k),f=pgOpenFold(isDec?'dec':'todo'),t=a==='pgSee'?f:$('pgd-'+k);
+  t?.scrollIntoView({block:'start'});(a==='pgSee'?f?.querySelector('summary'):t?.querySelector('textarea')||t?.querySelector('[data-a=pgOk]'))?.focus({preventScroll:true});return
+ }
+ if(PG.ro)return;
+ if(a==='pgWrong'||a==='pgWrongOff'){
+  PG.wrong.on=a==='pgWrong';PG.out='';PG.copied=null;pgKeep();pgRender();
+  if(PG.wrong.on){const t=document.querySelector('[data-pg=wrong]');t?.focus()}else $('pgIntent')?.querySelector('[data-a=pgWrong]')?.focus();
+  return
+ }
+ if(PG.wrong.on)return;
+ if(a==='pgOpt'){
+  const [id,i]=k.split('|'),q=PG.d.questions.find(q=>q.id===id);if(!q||!pgOpts(q)[+i])return;
+  if(PG.a[id].c!==+i)PG.a[id].edit=null; // 換選項，先前調整的字不沿用
+  PG.a[id].c=+i;
+  return pgRedraw(q,pgOpts(q)[+i].needText?'[data-pg=t]':`[data-a=pgOpt][data-k="${CSS.escape(k)}"]`)
+ }
+ if(a==='pgEditOpt'||a==='pgEditOff'){
+  const q=PG.d.questions.find(q=>q.id===k),o=q&&pgOpts(q)[PG.a[k].c];if(!o||o.needText)return;
+  PG.a[k].edit=a==='pgEditOpt'?o.label:null;
+  return pgRedraw(q,a==='pgEditOpt'?'[data-pg=edit]':'[data-a=pgEditOpt]')
+ }
+ if(a==='pgVeto'){
+  const x=[...(PG.d.decisions||[]),...PG.todo].find(x=>x.id===k);if(!x)return;
+  if(PG.veto[k]?.on)delete PG.veto[k];else{PG.veto[k]={on:true,why:'',edit:''};delete PG.ok[k]}
+  const isDec=(PG.d.decisions||[]).includes(x);
+  $('pgd-'+k).outerHTML=pgUnit(x);pgTouch();
+  const sm=document.querySelector(`[data-pgfold=${isDec?'dec':'todo'}]>summary small`);if(sm)sm.textContent=pgUnitSub(isDec?PG.d.decisions:PG.todo,'，不同意可否決');
+  (PG.veto[k]?$('pgd-'+k).querySelector('textarea'):$('pgd-'+k).querySelector('[data-a=pgVeto]'))?.focus({preventScroll:true});return
+ }
+ if(a==='pgOk'){
+  const x=[...(PG.d.decisions||[]),...PG.todo].find(x=>x.id===k);if(!x||!x.irreversible||PG.veto[k]?.on)return;
+  if(PG.ok[k])delete PG.ok[k];else PG.ok[k]=true;
+  const isDec=(PG.d.decisions||[]).includes(x);
+  $('pgd-'+k).outerHTML=pgUnit(x);pgTouch();
+  const sm=document.querySelector(`[data-pgfold=${isDec?'dec':'todo'}]>summary small`);if(sm)sm.textContent=pgUnitSub(isDec?PG.d.decisions:PG.todo,'，不同意可否決');
+  $('pgd-'+k).querySelector('[data-a=pgOk]')?.focus({preventScroll:true});return
+ }
+ if(a==='pgPlan'){
+  if(!PG.d.plan?.choices?.includes(k))return;
+  PG.plan=k;pgTouch();$('pgPlan')?.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})
+ }
+}
+document.addEventListener('input',e=>{
+ const t=e.target,kind=t?.dataset?.pg;if(!kind||!PG||PG.bad||PG.ro)return;
+ const k=t.dataset.k;
+ if(kind==='wrong')PG.wrong.t=t.value;
+ else if(kind==='why'||kind==='vedit'){if(PG.veto[k])PG.veto[k][kind==='why'?'why':'edit']=t.value}
+ else if(PG.a[k]){PG.a[k][kind]=t.value;if(kind==='t')pgMark(PG.d.questions.find(q=>q.id===k))}
+ // 打字時只更新數字和預覽，不重畫正在打字的那一塊
+ if(PG.out){PG.out='';PG.copied=null;const s=$('pgOutSlot');if(s)s.innerHTML=''}
+ $('track').innerHTML=pgBar();$('foot').innerHTML=pgFoot();
+ const keep=document.activeElement,inPrev=keep&&$('pgPrevSlot')?.contains(keep);if(!inPrev)$('pgPrevSlot').innerHTML=pgPreview();
+ pgKeep()
+});
+document.addEventListener('toggle',e=>{const k=e.target?.dataset?.pgfold;if(k&&PG&&!PG.bad)PG.open[k]=e.target.open},true);
+// ===== 0.10 精簡確認頁（只有確認頁模式）=====
+// 共用工具和樣式在建置時從 base/Plansign_v0.6.html 取出（build_lite.py），這裡只放開頁和按鍵分流。
+window.PG_LITE=true;
+const PG_SAMPLE_EN={"format":"plansign-page/1","lang":"en","kind":"start","title":"Club sign-up form redesign","round":1,"version":"Draft 3","intent":{"text":"You want the club sign-up form shorter, so new students can finish it on a phone in three minutes.","because":"Last term 40% of people left halfway, and you think there are too many questions."},"questions":[{"id":"Q1","short":"Length","title":"How many questions should the form keep?","background":"The form has 14 questions now. 5 of them are things officers are curious about and do not affect who gets in.","difference":"Fewer questions means more people finish, but officers get less information.","options":[{"label":"Keep 6, only what admission needs","effect":"Fastest to finish. Officers ask the rest after people join."},{"label":"Keep 9, drop duplicates","effect":"Half the time to finish. Officers keep most of their data."},{"label":"Keep all 14, only fix the layout","effect":"Most complete data, but about as many people will leave halfway."}],"recommend":"Keep 6, only what admission needs","confidence":"medium","basis":"Several public studies of web forms say length is the main reason people quit. Your club has not measured it.","wrongIf":"If people leave because the form is hard to tap on a phone, cutting questions helps less.","why":{"goal":"New students finish in three minutes","cause":"Too many questions; 40% leave halfway","change":"From 14 questions to 6"}},{"id":"Q2","short":"Required","title":"Which questions should be required?","background":"A form cannot be sent until every required question is filled in.","difference":"Too many required questions block people; too few gets you blank forms.","options":[{"label":"Only name and contact","effect":"Almost nobody is blocked, but some forms will have no team choice."},{"label":"Name, contact and team choice","effect":"You can sort people into teams right away; slightly more get blocked."},{"label":"Everything","effect":"Most complete data; most people give up."}],"recommend":"Name, contact and team choice","confidence":"high","basis":"Team choice is needed to sort people, and it was the field you chased most last term.","wrongIf":"If there are no teams this term, team choice does not need to be required."},{"id":"Q3","short":"Old data","title":"What happens to last term's 180 entries in the old form?","background":"The new form reuses the old one. The old entries are still inside.","difference":"Clearing is tidy but cannot be undone; keeping means two places to look.","options":[{"label":"Download a backup, then clear","effect":"Clean new form; the old data can still be found."},{"label":"Keep the old form, start a new one","effect":"Nothing is lost, but there are two places to look."},{"label":"Just clear it","effect":"Least work; the data cannot be recovered."}],"recommend":"Download a backup, then clear","confidence":"high","basis":"The form tool has no undo after clearing; a backup is the only way back.","wrongIf":"If school rules forbid keeping sign-up data elsewhere, a backup is not allowed."},{"id":"Q4","title":"Is this sentence right?","quote":"Sign-up data is kept only until the end of term."}],"decisions":[{"id":"A1","text":"Keep the form title \"Club sign-up form\".","reason":"Renaming would break last year's instructions."},{"id":"A2","text":"Order: basic info, team choice, other.","reason":"The most common order; new students do not have to think."}],"todo":[{"id":"T1","text":"Rebuild the form with the number of questions you pick","output":"Edit link of the new form","acceptance":"Same number of questions you picked; filling it on a phone takes under three minutes"},{"id":"T2","text":"Clear last term's 180 entries from the old form","irreversible":true,"reason":"The form tool cannot restore cleared entries.","input":"Old form (last term)","output":"Backup file and a screenshot after clearing","acceptance":"Backup has 180 entries; the old form shows 0"},{"id":"T3","text":"Send you the new form link","output":"Fill-in link of the new form","acceptance":"You can open and finish it on your phone"}],"steps":[{"title":"Sort the questions","goal":"Keep only what admission needs","method":"Mark each question as needed or not; move the rest","status":"done"},{"title":"Set up the form","goal":"The form follows your decisions","method":"Set required fields, deadline and notifications","status":"doing"},{"title":"Hand over","goal":"You get a link you can post as is","status":"todo"}],"progress":[{"title":"Review the old form","status":"done"},{"title":"Redesign the form","status":"doing","current":true,"goal":"Finish in three minutes"},{"title":"Announce","status":"todo"}],"related":[{"ref":"Decision 12","text":"Every public club form must work on a phone.","quote":"Everyone uses phones. Forget the desktop version."}],"plan":{"label":"Which assistant to use","suggest":"The standard one is enough","why":"This is only sorting questions and setting up a form.","current":"Standard","choices":["Standard","Advanced"]}};
+function render(){if(PG)return pgRender();pgLanding()}
+// 沒帶頁面資料：開頁畫面（看範例或貼上資料）
+function pgLanding(){
+ PG_LANG=/^zh/i.test(navigator.language||'')?'zh':'en';document.documentElement.lang=PG_LANG==='en'?'en':'zh-Hant';
+ delete document.body.dataset.view;document.title=T('Plansign · 確認頁');
+ $('tools').innerHTML='';$('track').innerHTML='';$('foot').innerHTML='';
+ $('intro').innerHTML=`<div class="pgHead"><h1>${T('確認頁')}</h1></div>`;
+ $('main').innerHTML=`<section class="card stack"><p>${T('一頁多題、一次答完。答完按「複製回覆」，把文字貼回對話。')}</p>${btn('pgSample',ic('list')+T('看範例'),'soft full')}<label class="field"><span class="label">${T('或貼上頁面資料')}</span><textarea id="pgRaw" placeholder="${esc(T('貼上出頁的人給你的頁面資料（JSON）'))}"></textarea></label>${btn('pgLoad',T('開啟這一頁'),'primary full')}<p class="small row top offline">${ic('lock')}${T('這一頁不會傳送資料。答案要靠你複製回覆、貼回對話。')}</p></section>`
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;
+ $('err').hidden=true;
+ try{
+  const a=b.dataset.a;
+  if(a==='close')return close();
+  if(a==='pgSample'){pgStart(PG_LANG==='en'?PG_SAMPLE_EN:PG_SAMPLE,false);window.scrollTo(0,0);return pgRender()}
+  pgAct(a,b.dataset.k,b)
+ }catch(err){fail(err.message||T('操作無法完成。'))}
+});
+function boot(){
+ const raw=($('pagedata')?.textContent||'').trim();
+ if(raw){pgStart(raw,true);pgRender();return}
+ if(pgHashData()){pgFromHash();return}
+ render()
+}
+boot();
+</script></body></html>

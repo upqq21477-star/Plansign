@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>畫圖確認板</title>
+<meta name="claude:search" content="在圖片或影片畫面上用畫筆圈選問題處的確認板，每圈一個地方自動標上數字編號，點編號寫備註或刪除。按分析後，Claude 在另一個分頁用綠黃紅編號標在圖上表示可行、有難度、困難，點編號展開它理解的意圖、打算怎麼改、把握和可能失敗的原因，確認無誤後鎖定意圖再出圖。像數位畫板加上審稿批註。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#f1f1ef);--mut:light-dark(#5d5d5d,#a9a9a6);--line:light-dark(#dedede,#33353a);--card:light-dark(#f4f4f2,#1b1c20);--red:#e5322d;--g:#18a957;--y:#e8a400;--r:#e5322d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:900}
+h2{font-size:19px;margin:24px 0 8px}
+main{max-width:900px;margin:0 auto;padding:12px 16px 40px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+button,label.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+button.go{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+button:disabled{opacity:.45}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}
+.tabs button{border-radius:10px 10px 0 0;border-bottom:3px solid transparent}
+.tabs button.cur{border-bottom-color:var(--red);font-weight:700;background:var(--bg)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#hint{font-size:14px;margin:6px 0 0;color:var(--mut)}
+#hint.pen{color:var(--red);font-weight:700}
+#stage{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:8px;max-height:70vh}
+#inner{width:100%;position:relative}
+#stage.pen .bd{pointer-events:none}
+#stage.pen{outline:3px solid var(--red);outline-offset:-3px}
+canvas#cv{display:block;width:100%;touch-action:auto}
+#stage.pen canvas#cv{touch-action:none}
+.ov{position:absolute;inset:0;pointer-events:none}
+.bd{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:var(--red);color:#fff;font-weight:900;font-size:17px;box-shadow:0 1px 4px #0006}
+.bd.sel{outline:3px solid #fff;box-shadow:0 0 0 6px var(--red)}
+.bd.g{background:var(--g)}.bd.y{background:var(--y);color:#111}.bd.r{background:var(--r)}
+.empty{padding:40px 16px;text-align:center}
+#vidbox{display:none;margin-top:8px}
+#vidbox video{width:100%;border-radius:12px;background:#000;max-height:40vh}
+#frames{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+#frames button{flex:none;padding:4px;min-width:64px;flex-direction:column;font-size:12px}
+#frames img{height:44px;border-radius:6px;display:block}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:60px;resize:vertical}
+#pop{border:2px solid var(--red);border-radius:12px;padding:10px;margin-top:8px;background:var(--card)}
+#pop .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.num{width:36px;height:36px;flex:none;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:18px;display:grid;place-items:center}
+.num.g{background:var(--g)}.num.y{background:var(--y);color:#111}.num.r{background:var(--r)}
+.mark{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.mark .where{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mark .where button,#pop .head button{min-height:36px;padding:4px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.warn{background:light-dark(#fff4d6,#3a2f10);border-radius:10px;padding:10px;margin-top:10px}
+#status{font-size:14px;color:var(--mut);min-height:1.5em}
+/* 說明分頁 */
+#rtop{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line)}
+#rimgbox{height:30vh;display:flex;justify-content:center;background:var(--card);border-radius:12px;overflow:hidden}
+#rimgwrap{position:relative;height:100%}
+#rimgwrap img{height:100%;width:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px}
+#chips button{flex:none;width:44px;padding:0;border-radius:50%;font-weight:900;color:#fff;border:2px solid transparent}
+#chips button.g{background:var(--g)}#chips button.y{background:var(--y);color:#111}#chips button.r{background:var(--r)}
+#chips button.sel{border-color:var(--ink)}
+#overall{font-weight:700;margin-top:10px}
+#detail{margin-top:10px}
+#detail img{width:100%;max-height:34vh;object-fit:contain;border-radius:10px;background:var(--card);display:block}
+.lv{font-weight:700}
+.lv.g{color:var(--g)}.lv.y{color:light-dark(#9a6b00,var(--y))}.lv.r{color:var(--r)}
+dl{margin:8px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px}
+dt{color:var(--mut);font-size:14px}dd{margin:0}
+ul{margin:2px 0;padding-left:1.2em}
+pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;background:var(--card);padding:12px;border-radius:10px}
+#composite img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>畫圖確認板</h1>
+<div class="tabs"><button id="tabEdit" class="cur" type="button">① 標記</button><button id="tabRes" type="button" disabled>② Claude 的說明</button></div>
+
+<section id="pageEdit">
+<div class="bar">
+  <label class="btn" for="file">放圖／影片</label>
+  <input id="file" type="file" accept="image/*,video/*" class="hide">
+  <button id="pen" type="button" aria-pressed="false">畫筆</button>
+  <button id="zin" type="button">放大</button>
+  <button id="zout" type="button">縮小</button>
+  <button id="undo" type="button">復原</button>
+</div>
+<p id="hint">現在是瀏覽：可以滑動，不會畫到。要圈的時候按「畫筆」。</p>
+
+<div id="vidbox">
+  <video id="vid" playsinline controls muted></video>
+  <div class="row"><button id="grab" class="go" type="button">抓這一格來畫</button><span class="mut" id="vtime"></span></div>
+</div>
+<div id="frames"></div>
+<div id="stage"><div id="inner"><div class="empty" id="empty"><p><b>先按「放圖／影片」</b></p><p class="mut">影片：停在要講的那一格，按「抓這一格來畫」，可以抓好幾格。</p></div><canvas id="cv" class="hide"></canvas><div class="ov" id="ov"></div></div></div>
+
+<div id="pop" class="hide">
+  <div class="head"><span style="display:flex;gap:8px;align-items:center"><span class="num" id="popn"></span><b>這一圈的備註</b></span><span><button id="popdel" type="button">刪掉這圈</button> <button id="popx" type="button">收起</button></span></div>
+  <textarea id="popnote" placeholder="哪裡有問題？想要變成怎樣？"></textarea>
+</div>
+
+<h2>最後要做成什麼</h2>
+<textarea id="goal" placeholder="例：把這張教學圖改成我們遊戲的角色，版面不動"></textarea>
+
+<h2>每個編號的問題</h2>
+<p class="mut">點圖上的編號也能改備註、刪掉。</p>
+<div id="marks"><p class="mut">還沒有標記。</p></div>
+
+<div id="emptywarn" class="warn hide"></div>
+<div class="row"><button id="ask" class="go" type="button" disabled>請 Claude 分析</button><span id="status" role="status"></span></div>
+</section>
+
+<section id="pageRes" class="hide">
+  <div id="rtop">
+    <div id="rimgbox"><div id="rimgwrap"><img id="rimg" alt="標記圖"><div class="ov" id="rov"></div></div></div>
+    <div id="frameSel" class="row hide"></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>可行性高</span><span><i style="background:var(--y)"></i>有難度，可能變形</span><span><i style="background:var(--r)"></i>困難</span></div>
+    <div id="chips"></div>
+  </div>
+  <p id="overall"></p>
+  <div id="detail"><p class="mut">點上面的編號看說明。</p></div>
+  <details id="more"><summary>整體打算、要問你的、出圖指示</summary><div id="moreBody"></div></details>
+  <h2>回覆或修正</h2>
+  <textarea id="reply" placeholder="例：2 不是要改顏色，是要改姿勢。沒問題就留空，直接鎖定"></textarea>
+  <div class="row"><button id="again" type="button">送出修正，再分析</button><button id="lock" class="go" type="button">鎖定意圖</button><span id="status2" class="mut" role="status"></span></div>
+  <section id="locked" class="hide">
+    <h2>已鎖定</h2>
+    <div id="lockinfo"></div>
+    <div class="row"><button id="copytxt" type="button">複製文字版</button><button id="copybrief" type="button">複製出圖指示</button></div>
+    <div id="composite"></div>
+  </section>
+</section>
+</main>
+
+<script>
+const $=i=>document.getElementById(i);
+const MAXSIDE=1600;
+let frames=[],cur=-1,pen=false,zoom=1,drawing=null,history=[],rounds=[],lastJSON=null,lockedRec=null,selId=null,resFrame=0,resSel=null,lastLevel='';
+const cv=$('cv'),ctx=cv.getContext('2d');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=(t%60).toFixed(1);return m+':'+(s<10?'0':'')+s};
+const COL={'綠':'g','黃':'y','紅':'r'};
+
+function allMarks(){const a=[];frames.forEach((f,fi)=>f.marks.forEach(m=>a.push({f:fi,m})));return a}
+function findMark(id){return allMarks().find(o=>String(o.m.id)===String(id))}
+function renumber(){let n=1;frames.forEach(f=>f.marks.forEach(m=>m.n=n++))}
+
+function setPen(on){pen=on;$('pen').classList.toggle('on',on);$('pen').setAttribute('aria-pressed',on);$('pen').textContent=on?'畫筆開著（點一下關）':'畫筆';$('stage').classList.toggle('pen',on);$('hint').className=on?'pen':'';$('hint').textContent=on?'畫筆開著：在圖上圈一圈，放開自動編號。要滑動頁面先關畫筆。':'現在是瀏覽：可以滑動，不會畫到。要圈的時候按「畫筆」。'}
+$('pen').onclick=()=>setPen(!pen);
+
+function addFrame(src,label,time){
+  const c=document.createElement('canvas');let w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;
+  const k=Math.min(1,MAXSIDE/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  frames.push({base:c,label,time,marks:[]});cur=frames.length-1;
+  $('empty').classList.add('hide');cv.classList.remove('hide');
+  renderFrames();draw();
+}
+function renderFrames(){
+  const fb=$('frames');
+  if(frames.length<2){fb.innerHTML='';return}
+  fb.innerHTML=frames.map((f,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}"><img alt="" src="${f.base.toDataURL('image/jpeg',.4)}"><span>${esc(f.label)}</span></button>`).join('');
+  fb.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;closePop();renderFrames();draw()});
+}
+function lw(c){return Math.max(3,Math.round(Math.max(c.width,c.height)/250))}
+function anchor(f,m){const r=lw(f.base)*4.2;let [x,y]=m.pts.reduce((a,p)=>p[1]<a[1]?p:a,m.pts[0]);return[Math.min(Math.max(x,r+2),f.base.width-r-2),Math.min(Math.max(y-r*.6,r+2),f.base.height-r-2)]}
+function strokes(g,f,alpha=1){g.lineCap='round';g.lineJoin='round';g.lineWidth=lw(f.base);g.strokeStyle=alpha<1?`rgba(229,50,45,${alpha})`:'#e5322d';for(const m of f.marks){g.beginPath();m.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}}
+function badges(g,f,colorOf){const w=lw(f.base),r=w*4.2;for(const m of f.marks){const [x,y]=anchor(f,m);g.fillStyle=colorOf?colorOf(m):'#e5322d';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=Math.max(2,w/2);g.stroke();g.fillStyle='#fff';g.font=`900 ${Math.round(r*1.25)}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(m.n,x,y+r*.05)}}
+function draw(){
+  if(cur<0)return;const f=frames[cur];
+  if(cv.width!==f.base.width||cv.height!==f.base.height){cv.width=f.base.width;cv.height=f.base.height}
+  ctx.drawImage(f.base,0,0);strokes(ctx,f);
+  if(drawing){ctx.strokeStyle='#e5322d';ctx.lineWidth=lw(f.base);ctx.beginPath();drawing.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}
+  overlay();
+}
+function overlay(){
+  const f=frames[cur];if(!f){$('ov').innerHTML='';return}
+  $('ov').innerHTML=f.marks.map(m=>{const [x,y]=anchor(f,m);return `<button type="button" class="bd${String(m.id)===String(selId)?' sel':''}" data-id="${m.id}" style="left:${x/f.base.width*100}%;top:${y/f.base.height*100}%" aria-label="編號 ${m.n}">${m.n}</button>`}).join('');
+  $('ov').querySelectorAll('.bd').forEach(b=>b.onclick=e=>{e.stopPropagation();openPop(b.dataset.id)});
+}
+function openPop(id){const o=findMark(id);if(!o)return;selId=o.m.id;$('pop').classList.remove('hide');$('popn').textContent=o.m.n;$('popnote').value=o.m.note;overlay();$('pop').scrollIntoView({block:'nearest'})}
+function closePop(){selId=null;$('pop').classList.add('hide');overlay()}
+$('popx').onclick=closePop;
+$('popnote').oninput=()=>{const o=findMark(selId);if(o){o.m.note=$('popnote').value;const t=$('marks').querySelector(`textarea[data-id="${selId}"]`);if(t)t.value=o.m.note;checkEmpty(false)}};
+$('popdel').onclick=()=>{delMark(selId);closePop()};
+function delMark(id){frames.forEach(f=>f.marks=f.marks.filter(m=>String(m.id)!==String(id)));history=history.filter(h=>String(h.id)!==String(id));renumber();draw();renderMarks()}
+
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+cv.addEventListener('pointerdown',e=>{if(!pen||cur<0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=[pos(e)]});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();drawing.push(pos(e));draw()});
+function endStroke(){
+  if(!drawing)return;const pts=drawing;drawing=null;const f=frames[cur];
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const size=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+  if(size<f.base.width/40){draw();return}
+  const m={pts,note:'',id:String(Date.now())+Math.floor(Math.random()*1000)};f.marks.push(m);history.push({fi:cur,id:m.id});renumber();draw();renderMarks();
+}
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+function setZoom(z){zoom=Math.min(4,Math.max(1,z));$('inner').style.width=(zoom*100)+'%'}
+$('zin').onclick=()=>setZoom(zoom*1.5);$('zout').onclick=()=>setZoom(zoom/1.5);
+$('undo').onclick=()=>{const h=history.pop();if(!h)return;delMark(h.id);if(String(selId)===String(h.id))closePop()};
+
+function renderMarks(){
+  const list=allMarks();$('ask').disabled=!list.length;
+  if(!list.length){$('marks').innerHTML='<p class="mut">還沒有標記。</p>';checkEmpty(false);return}
+  $('marks').innerHTML=list.map(({f,m})=>`<div class="mark"><div class="num">${m.n}</div><div><div class="where"><span>${esc(frames[f].label)}</span><button type="button" data-del="${m.id}">刪掉這圈</button></div><textarea data-id="${m.id}" placeholder="${m.n} 哪裡有問題？想要變成怎樣？">${esc(m.note)}</textarea></div></div>`).join('');
+  $('marks').querySelectorAll('textarea').forEach(t=>t.oninput=()=>{const o=findMark(t.dataset.id);if(o){o.m.note=t.value;if(String(selId)===t.dataset.id)$('popnote').value=t.value;checkEmpty(false)}});
+  $('marks').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(String(selId)===b.dataset.del)closePop();delMark(b.dataset.del)});
+  checkEmpty(false);
+}
+function emptyMarks(){return allMarks().filter(o=>!o.m.note.trim())}
+function checkEmpty(show){
+  const e=emptyMarks(),box=$('emptywarn');
+  if(!e.length){box.classList.add('hide');return true}
+  if(!show&&box.classList.contains('hide'))return false;
+  box.classList.remove('hide');
+  box.innerHTML=`<b>${e.map(o=>o.m.n).join('、')} 沒寫備註。</b><div class="row"><button type="button" id="dropEmpty">刪掉沒寫的</button><button type="button" id="guessEmpty">照圖猜，繼續分析</button></div>`;
+  $('dropEmpty').onclick=()=>{emptyMarks().forEach(o=>delMark(o.m.id));closePop();box.classList.add('hide')};
+  $('guessEmpty').onclick=()=>{box.classList.add('hide');analyse(false,true)};
+  return false;
+}
+
+$('file').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);
+  if(file.type.startsWith('video/')){const v=$('vid');v.src=url;$('vidbox').style.display='block';v.onloadedmetadata=()=>{$('vtime').textContent='長度 '+fmtT(v.duration)}}
+  else{const img=new Image();img.onload=()=>addFrame(img,'圖 '+(frames.length+1),null);img.src=url}
+  e.target.value='';
+};
+$('vid').ontimeupdate=()=>{$('vtime').textContent='現在 '+fmtT($('vid').currentTime)};
+$('grab').onclick=()=>{const v=$('vid');if(!v.videoWidth){setStatus('影片還沒載入好，等一下再按');return}v.pause();addFrame(v,'影片 '+fmtT(v.currentTime),v.currentTime)};
+
+function setStatus(s){$('status').textContent=s;$('status2').textContent=s}
+function toBlob(c,q=.85){return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
+function scaled(src,maxSide){const k=Math.min(1,maxSide/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function composite(f,colorOf,withStrokes=true){const c=document.createElement('canvas');c.width=f.base.width;c.height=f.base.height;const g=c.getContext('2d');g.drawImage(f.base,0,0);if(withStrokes)strokes(g,f,colorOf?.6:1);badges(g,f,colorOf);return c}
+function crop(f,m){
+  const xs=m.pts.map(p=>p[0]),ys=m.pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const pad=Math.max(x1-x0,y1-y0)*.25+20;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(f.base.width,x1+pad);y1=Math.min(f.base.height,y1+pad);
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(x1-x0));c.height=Math.max(1,Math.round(y1-y0));
+  const g=c.getContext('2d');g.drawImage(f.base,x0,y0,c.width,c.height,0,0,c.width,c.height);
+  g.save();g.translate(-x0,-y0);g.strokeStyle='rgba(229,50,45,.55)';g.lineWidth=lw(f.base)*.6;g.lineCap='round';g.beginPath();m.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore();
+  return c;
+}
+// 所有圈的特寫拼成一張，每格左上角標編號
+function sheet(list){
+  const cols=list.length<=2?list.length:2,cell=520,rows=Math.ceil(list.length/cols);
+  const c=document.createElement('canvas');c.width=cols*cell;c.height=rows*cell;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  list.forEach(({f,m},i)=>{const cp=crop(frames[f],m),k=Math.min((cell-12)/cp.width,(cell-12)/cp.height),w=cp.width*k,h=cp.height*k,x=(i%cols)*cell+(cell-w)/2,y=Math.floor(i/cols)*cell+(cell-h)/2;
+    g.imageSmoothingQuality='high';g.drawImage(cp,x,y,w,h);g.strokeStyle='#999';g.lineWidth=2;g.strokeRect((i%cols)*cell+1,Math.floor(i/cols)*cell+1,cell-2,cell-2);
+    const bx=(i%cols)*cell+30,by=Math.floor(i/cols)*cell+30;g.fillStyle='#e5322d';g.beginPath();g.arc(bx,by,24,0,7);g.fill();g.fillStyle='#fff';g.font='900 28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.n,bx,by+1)});
+  return scaled(c,1568);
+}
+async function buildImages(maxImgs){
+  const out=[],desc=[];const used=frames.map((f,i)=>i).filter(i=>frames[i].marks.length||frames.length===1);
+  for(const fi of used){if(out.length>=maxImgs)break;out.push(await toBlob(scaled(composite(frames[fi]),1568)));desc.push(`第 ${out.length} 張：${frames[fi].label} 整張畫面，紅圈和紅色數字是擁有者的標記`)}
+  const list=allMarks();
+  for(let i=0;i<list.length&&out.length<maxImgs;i+=4){const part=list.slice(i,i+4);out.push(await toBlob(sheet(part)));desc.push(`第 ${out.length} 張：標記 ${part.map(o=>o.m.n).join('、')} 的放大特寫拼圖，每格左上角是編號`)}
+  return {out,desc};
+}
+
+const FORMAT=`只回一個 JSON，不要其他文字：
+{"整體理解":"我理解你要……，因為……（一句）","標記":[{"編號":1,"燈號":"綠|黃|紅","看到的是":"","判斷":"對|部分對|不對","理由":"","打算":"","把握":"高|中|低","可能失敗":[""]}],"整體打算":"","要問你的":[""],"出圖指示":""}`;
+const RULES=`你是擁有者出圖前的確認員。出圖很貴，所以先把意圖弄對再出圖。擁有者在圖上用紅筆圈了幾個地方，每個圈有數字編號和備註。繁體中文、白話、短句。
+- 擁有者說的不一定對：先判對不對、合不合理、做不做得到，不對就直說理由，不附和。
+- 「看到的是」寫你在圖上看到圈住的是什麼；看不清或不確定圈的是哪個東西就直說。沒寫備註的編號，照圖猜他的意思並標明是猜的。
+- 燈號：綠＝出圖可行性高；黃＝有難度、可能變形或要多抽幾次；紅＝困難、很可能做不到或要換做法。
+- 把握：高＝量過或對過事實；中＝多個外部來源一致但沒實測；低＝只有推理，或屬於美感、好不好看、手感、個人偏好。出圖結果好不好看最高中。
+- 要問他的最多兩題，只問答案會改變做法的。「出圖指示」是可直接貼給出圖工具的一段話：要做成什麼、每個編號怎麼改、哪些不能動。`;
+const LEN={簡單:'每個欄位 25 字內，可能失敗最多 2 條。',困難:'每個欄位 60 字內，可能失敗最多 3 條。'};
+
+function notesText(){return allMarks().map(({f,m})=>`${m.n}（${frames[f].label}）：${m.note.trim()||'（沒寫備註，請照圖猜）'}`).join('\n')}
+
+let sampleFn=null;
+(async()=>{try{sampleFn=await window.claude?.use?.('sample')}catch(e){sampleFn=null}})();
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('回覆格式不對，請再按一次');return JSON.parse(t.slice(a,b+1))}
+
+// 先用快速模型判難度（只看文字，幾秒），再決定用哪一級模型、回多長
+async function triage(){
+  const n=allMarks().length,txt=($('goal').value+notesText());
+  try{
+    const r=await sampleFn(`判斷這個出圖修改請求的難度，只回「簡單」或「困難」兩個字之一。\n困難＝涉及動作姿勢、特效、光影、多個角色一致、影片連續畫面、超過 4 個修改點，或要改整體風格。其他＝簡單。\n修改點 ${n} 個。\n目標：${$('goal').value.trim()||'沒寫'}\n${notesText()}`,{modelTier:'quick',cache:false});
+    return /困難/.test(r.text)?'困難':'簡單';
+  }catch(e){return n>4||/特效|動作|姿勢|光影|風格|影片/.test(txt)?'困難':'簡單'}
+}
+
+let t0=0,timer=null;
+function tick(label){clearInterval(timer);t0=Date.now();timer=setInterval(()=>setStatus(`${label}…${Math.round((Date.now()-t0)/1000)} 秒`),1000)}
+async function analyse(isRetry,force){
+  if(!isRetry&&!force&&!checkEmpty(true))return;
+  if(!sampleFn){setStatus('這個畫面不能直接問 Claude。請在說明分頁按「複製文字版」貼到對話，並長按標好的圖存下來一起傳。');showFallback();return}
+  $('ask').disabled=true;$('again').disabled=true;
+  try{
+    let maxImgs=4;try{const L=await sampleFn.limits();if(typeof L.images==='number')maxImgs=Math.min(4,L.images);else if(L.images===false)maxImgs=0}catch(e){}
+    tick('判斷難度');const level=isRetry&&lastLevel?lastLevel:await triage();lastLevel=level;
+    const {out,desc}=await buildImages(maxImgs);
+    if(!isRetry)rounds=[{role:'user',content:`${RULES}\n${LEN[level]}\n\n${FORMAT}\n\n圖片說明：\n${desc.join('\n')}\n\n他要做成什麼：${$('goal').value.trim()||'（沒寫）'}\n\n每個編號的備註：\n${notesText()}`}];
+    else{rounds.push({role:'assistant',content:JSON.stringify(lastJSON)});rounds.push({role:'user',content:`擁有者的回覆和修正：${$('reply').value.trim()}\n\n照他的修正重新判斷（他的修正也不一定對，不對就說），同一個 JSON 格式，${LEN[level]}編號備註目前是：\n${notesText()}`})}
+    tick(level==='困難'?'這題較難，仔細分析中':'這題較簡單，快速分析中');
+    const res=await sampleFn(rounds.slice(),{images:out,modelTier:level==='困難'?'complex':'default',cache:false,onText:({text})=>{}});
+    lastJSON=parseJSON(res.text);clearInterval(timer);
+    setStatus(`完成（${level}，${Math.round((Date.now()-t0)/1000)} 秒，第 ${Math.ceil(rounds.length/2)} 輪）`);$('reply').value='';
+    showResult();
+  }catch(e){
+    clearInterval(timer);if(isRetry&&rounds.length>1)rounds.splice(-2);
+    setStatus(e&&e.code==='rate_limited'?'用量暫時滿了，晚點再按。':e&&e.code==='not_granted'?'沒有同意讓這頁問 Claude。可改用「複製文字版」。':'分析失敗：'+(e&&e.message||e));
+    if(e&&e.code==='not_granted')showFallback();
+  }finally{$('ask').disabled=!allMarks().length;$('again').disabled=false}
+}
+$('ask').onclick=()=>analyse(false,false);
+$('again').onclick=()=>{if(!$('reply').value.trim()){setStatus('先在「回覆或修正」寫字');return}analyse(true)};
+
+// 說明分頁
+function markInfo(n){return (lastJSON?.['標記']||[]).find(x=>+x['編號']===+n)}
+function lightOf(m){const j=markInfo(m.n);return COL[j?.['燈號']]||''}
+const HEX={g:'#18a957',y:'#e8a400',r:'#e5322d','':'#888'};
+function showTab(which){const r=which==='res';$('pageEdit').classList.toggle('hide',r);$('pageRes').classList.toggle('hide',!r);$('tabEdit').classList.toggle('cur',!r);$('tabRes').classList.toggle('cur',r);window.scrollTo(0,0)}
+$('tabEdit').onclick=()=>showTab('edit');$('tabRes').onclick=()=>showTab('res');
+function showResult(){
+  $('tabRes').disabled=false;
+  const used=frames.map((f,i)=>i).filter(i=>frames[i].marks.length);resFrame=used.includes(resFrame)?resFrame:(used[0]??0);
+  $('frameSel').classList.toggle('hide',used.length<2);
+  $('frameSel').innerHTML=used.map(i=>`<button type="button" data-i="${i}">${esc(frames[i].label)}</button>`).join('');
+  $('frameSel').querySelectorAll('button').forEach(b=>b.onclick=()=>{resFrame=+b.dataset.i;drawRes()});
+  $('overall').textContent=lastJSON['整體理解']||'';
+  $('chips').innerHTML=allMarks().map(({m})=>`<button type="button" class="${lightOf(m)}" data-n="${m.n}" aria-label="編號 ${m.n}">${m.n}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(+b.dataset.n));
+  const ask=(lastJSON['要問你的']||[]).filter(Boolean);
+  $('moreBody').innerHTML=`<p><b>整體打算：</b>${esc(lastJSON['整體打算'])}</p>${ask.length?'<p><b>要問你的：</b></p><ul>'+ask.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><b>出圖指示：</b>${esc(lastJSON['出圖指示'])}</p>`;
+  if(ask.length)$('more').open=true;
+  resSel=null;$('detail').innerHTML='<p class="mut">點上面的編號看說明。</p>';
+  drawRes();showTab('res');
+  const first=allMarks()[0];if(first)pick(first.m.n);
+}
+function drawRes(){
+  const f=frames[resFrame];if(!f)return;
+  // 圖上只畫圈，數字改成可點的彩色按鈕
+  const c=document.createElement('canvas');c.width=f.base.width;c.height=f.base.height;const g=c.getContext('2d');g.drawImage(f.base,0,0);strokes(g,f,.6);$('rimg').src=c.toDataURL('image/jpeg',.85);
+  $('rov').innerHTML=f.marks.map(m=>{const [x,y]=anchor(f,m);return `<button type="button" class="bd ${lightOf(m)}${m.n===resSel?' sel':''}" data-n="${m.n}" style="left:${x/f.base.width*100}%;top:${y/f.base.height*100}%" aria-label="編號 ${m.n}">${m.n}</button>`}).join('');
+  $('rov').querySelectorAll('.bd').forEach(b=>b.onclick=()=>pick(+b.dataset.n));
+}
+function pick(n){
+  resSel=n;const o=allMarks().find(x=>x.m.n===n);if(!o)return;
+  if(o.f!==resFrame){resFrame=o.f}
+  drawRes();$('chips').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===n));
+  const j=markInfo(n)||{},cls=COL[j['燈號']]||'',word={g:'可行性高',y:'有難度，可能變形',r:'困難'}[cls]||'沒有判斷';
+  const fails=(j['可能失敗']||[]).filter(Boolean);
+  $('detail').innerHTML=`<div class="row" style="margin:0 0 8px"><span class="num ${cls}">${n}</span><span class="lv ${cls}">${esc(word)}</span><span class="mut">把握 ${esc(j['把握']||'—')}｜你的說法：${esc(j['判斷']||'—')}</span></div>
+  <img alt="編號 ${n} 放大">
+  <dl><dt>你寫的</dt><dd>${esc(o.m.note||'（沒寫，Claude 照圖猜）')}</dd><dt>圈到的</dt><dd>${esc(j['看到的是'])}</dd><dt>判斷</dt><dd>${esc(j['理由'])}</dd><dt>打算</dt><dd>${esc(j['打算'])}</dd><dt>可能失敗</dt><dd>${fails.length?'<ul>'+fails.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'—'}</dd></dl>`;
+  $('detail').querySelector('img').src=crop(frames[o.f],o.m).toDataURL('image/jpeg',.85);
+}
+
+function textVersion(){
+  const L=['【畫圖確認】'+(lockedRec?'鎖定編號 '+lockedRec.id:''),'要做成：'+($('goal').value.trim()||'（沒寫）'),'標記：',...allMarks().map(({f,m})=>`${m.n}（${frames[f].label}）：${m.note.trim()||'（沒寫）'}`)];
+  if(lastJSON){L.push('','Claude 的理解：'+(lastJSON['整體理解']||''),'打算：'+(lastJSON['整體打算']||''));(lastJSON['標記']||[]).forEach(m=>L.push(`${m['編號']}【${m['燈號']}】${m['打算']}｜把握${m['把握']}｜可能失敗：${(m['可能失敗']||[]).join('；')}`));L.push('','出圖指示：'+(lastJSON['出圖指示']||''))}
+  return L.join('\n');
+}
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);btn.textContent='已複製'}catch(e){const p=document.createElement('pre');p.textContent=t;btn.parentNode.after(p);btn.textContent='複製失敗，請長按下面文字'}}
+function colorFn(m){return HEX[lightOf(m)]||'#e5322d'}
+function showComposites(){const box=$('composite');box.innerHTML='<p class="mut">標好編號的圖（長按可存）：</p>';frames.forEach(f=>{if(!f.marks.length)return;const im=document.createElement('img');im.alt=f.label+' 標記圖';im.src=composite(f,lastJSON?colorFn:null).toDataURL('image/jpeg',.85);box.append(im)})}
+function showFallback(){$('tabRes').disabled=false;showTab('res');$('locked').classList.remove('hide');$('lockinfo').textContent='還沒鎖定：這是給你手動貼到對話用的。';showComposites()}
+$('copytxt').onclick=e=>copy(textVersion(),e.currentTarget);
+$('copybrief').onclick=e=>copy(lastJSON?.['出圖指示']||'還沒有分析結果',e.currentTarget);
+
+$('lock').onclick=async()=>{
+  const btn=$('lock');btn.disabled=true;const d=new Date();const pad=n=>String(n).padStart(2,'0');
+  const id=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  lockedRec={id};let where='只在這個畫面（沒存到雲端），請用複製文字版';
+  try{
+    const db=await window.claude?.use?.('db');const assets=await window.claude?.use?.('assets');
+    const imgs=[];
+    if(assets){for(const f of frames){if(!f.marks.length)continue;const a=await assets.upload(await toBlob(scaled(composite(f,lastJSON?colorFn:null),1600)));imgs.push({frame:f.label,id:a.id})}}
+    if(db){await db.doc('locks/'+id).set({id,at:d.toISOString(),goal:$('goal').value.trim(),marks:allMarks().map(({f,m})=>({n:m.n,frame:frames[f].label,time:frames[f].time,note:m.note.trim()})),analysis:lastJSON,level:lastLevel,rounds:Math.ceil(rounds.length/2),images:imgs});where='已存，對話裡的 Claude 讀得到'}
+  }catch(e){where='存檔失敗（'+(e&&e.message||e)+'），請用複製文字版'}
+  $('locked').classList.remove('hide');
+  $('lockinfo').innerHTML=`<p><b>鎖定編號 ${esc(id)}</b>｜${esc(where)}</p><p class="mut">回對話說「看畫圖確認 ${esc(id)}」，我就照這份做。</p>`;
+  showComposites();btn.disabled=false;$('locked').scrollIntoView({behavior:'smooth'});
+};
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

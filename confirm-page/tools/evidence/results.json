@@ -1,0 +1,210 @@
+{
+ "at": "2026-12-20T10:00:47.262Z",
+ "browser": "Chromium 158.0.8127.88",
+ "playwright": "1.63.0",
+ "file": "Plansign.html",
+ "bytes": 375895,
+ "sha256": "84af48e862b3c9339fa03b2f4801f1abf1ff0d3f2c4d6eb82684c947afa3e82a",
+ "pass": 28,
+ "fail": 0,
+ "total": 28,
+ "checks": 486,
+ "results": [
+  {
+   "id": "C01",
+   "title": "內嵌資料直接開成確認頁；現況列；第一題在手機前三屏內",
+   "pass": true,
+   "checks": 29,
+   "failed": []
+  },
+  {
+   "id": "C02",
+   "title": "答一題數字跟著變；「其他」沒填字不算答完；不同題不共用答案",
+   "pass": true,
+   "checks": 13,
+   "failed": []
+  },
+  {
+   "id": "C03",
+   "title": "複製回覆：格式固定；指紋是算出來的，和工具算的一樣；改一個字指紋就變",
+   "pass": true,
+   "checks": 23,
+   "failed": []
+  },
+  {
+   "id": "C04",
+   "title": "沒答完不能複製；「下一題未答」照順序帶到下一題",
+   "pass": true,
+   "checks": 12,
+   "failed": []
+  },
+  {
+   "id": "C05",
+   "title": "剪貼簿被拒時可手動全選；答案一改，舊回覆就收掉",
+   "pass": true,
+   "checks": 8,
+   "failed": []
+  },
+  {
+   "id": "C06",
+   "title": "「理解有誤」：按了不能交答案；回覆只有兩行；可以反悔",
+   "pass": true,
+   "checks": 16,
+   "failed": []
+  },
+  {
+   "id": "C07",
+   "title": "收起區放在題目後面；已決定的事和要做的事每件可否決，要寫原因或改成什麼",
+   "pass": true,
+   "checks": 22,
+   "failed": []
+  },
+  {
+   "id": "C08",
+   "title": "已答狀態：最上面給結果、下一步、因此做了什麼；作答區收起、整頁唯讀",
+   "pass": true,
+   "checks": 28,
+   "failed": []
+  },
+  {
+   "id": "C09",
+   "title": "四種頁：開工前、交付（先講成果）、逐句確認意圖、盲測（不顯示建議）",
+   "pass": true,
+   "checks": 20,
+   "failed": []
+  },
+  {
+   "id": "C10",
+   "title": "網頁沙盒：不能下載、不能跳視窗、暫存丟錯，照樣完整作答",
+   "pass": true,
+   "checks": 9,
+   "failed": []
+  },
+  {
+   "id": "C11",
+   "title": "壞資料擋得住；頁面資料裡的標籤只當文字",
+   "pass": true,
+   "checks": 26,
+   "failed": []
+  },
+  {
+   "id": "C12",
+   "title": "不設題數上限：15、60、200 題；320／390／430 寬不橫捲；按鍵至少 44",
+   "pass": true,
+   "checks": 20,
+   "failed": []
+  },
+  {
+   "id": "C13",
+   "title": "從一般模式的選單進出確認頁，不動任務進度；任務模式照舊",
+   "pass": true,
+   "checks": 14,
+   "failed": []
+  },
+  {
+   "id": "C14",
+   "title": "暫存只是方便：重開還在；資料換了就不沿用；清掉也不影響",
+   "pass": true,
+   "checks": 7,
+   "failed": []
+  },
+  {
+   "id": "C15",
+   "title": "鍵盤與報讀：選項可用鍵盤選；狀態有文字；減少動態",
+   "pass": true,
+   "checks": 13,
+   "failed": []
+  },
+  {
+   "id": "C16",
+   "title": "回覆預覽：送出前列出每題選了什麼，每題可回去改；可自行調整選項文字",
+   "pass": true,
+   "checks": 21,
+   "failed": []
+  },
+  {
+   "id": "C17",
+   "title": "步驟狀態、進度清單、相關決定和原話、模型與方案",
+   "pass": true,
+   "checks": 24,
+   "failed": []
+  },
+  {
+   "id": "C22",
+   "title": "同一頁有一般題又有逐句題：任何頁種，有 quote、沒給 options 的題就是逐句題",
+   "pass": true,
+   "checks": 19,
+   "failed": []
+  },
+  {
+   "id": "C23",
+   "title": "版本那一格很長也不會讓手機左右捲",
+   "pass": true,
+   "checks": 17,
+   "failed": []
+  },
+  {
+   "id": "C21",
+   "title": "風格試選題的回覆給讀答案的程式讀：選的樣子不會被「最不喜歡」那行蓋掉",
+   "pass": true,
+   "checks": 9,
+   "failed": []
+  },
+  {
+   "id": "C18",
+   "title": "風格試選：看圖選、可寫最不喜歡哪裡；頁首頁籤；「?」說明",
+   "pass": true,
+   "checks": 21,
+   "failed": []
+  },
+  {
+   "id": "C19",
+   "title": "逐句確認的分組寫法；「建議和為什麼直接顯示」的開關",
+   "pass": true,
+   "checks": 18,
+   "failed": []
+  },
+  {
+   "id": "C20",
+   "title": "回覆給讀答案的程式讀：每題只讀到一次、補充不蓋掉答案、否決認得到",
+   "pass": true,
+   "checks": 14,
+   "failed": []
+  },
+  {
+   "id": "C24",
+   "title": "不能撤回的事：沒否決不算同意，要逐件按「我明確同意」，同意寫進回覆",
+   "pass": true,
+   "checks": 19,
+   "failed": []
+  },
+  {
+   "id": "C25",
+   "title": "資料檢查對齊規格：缺 effect、壞的內嵌圖、同組句號重複、已答版缺答案都擋下",
+   "pass": true,
+   "checks": 15,
+   "failed": []
+  },
+  {
+   "id": "C26",
+   "title": "一個連結就能開頁：資料在網址 # 後面；答完指紋和內嵌版相同；連結被截斷會講清楚",
+   "pass": true,
+   "checks": 15,
+   "failed": []
+  },
+  {
+   "id": "C27",
+   "title": "英文介面：lang:\"en\" 的頁看不到中文；回覆是英文固定格式；錯誤訊息是英文；中文頁不受影響",
+   "pass": true,
+   "checks": 22,
+   "failed": []
+  },
+  {
+   "id": "C28",
+   "title": "回覆交給任務包：畫面上真的答完複製的回覆，任務包工具讀得懂、指紋對得上，否決的不做、不能撤回的有同意",
+   "pass": true,
+   "checks": 12,
+   "failed": []
+  }
+ ]
+}

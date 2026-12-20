@@ -1,0 +1,150 @@
+{
+ "format": "plansign-pack/1",
+ "id": "P-d3f35535-r1",
+ "madeBy": "make_pack 0.1",
+ "ready": true,
+ "missing": [],
+ "source": {
+  "title": "社團報名表改版",
+  "round": 1,
+  "version": "草稿 3",
+  "kind": "start",
+  "lang": "zh",
+  "sha1": "d3f355359bcfd011e954e8ce00f300852165bd45",
+  "note": "page.answered.json 是完整紀錄；放進確認頁會唯讀顯示。"
+ },
+ "intent": {
+  "text": "你要把社團報名表改短，讓新生用手機三分鐘內填完。",
+  "because": "上學期有四成的人填到一半就離開，你認為是題目太多。"
+ },
+ "answers": [
+  {
+   "id": "Q1",
+   "short": "題數",
+   "question": "報名表要留幾題？",
+   "answer": "留 6 題，只問錄取要用的",
+   "effect": "最快填完。幹部想知道的事改到入社後再問。",
+   "followedRecommendation": true
+  },
+  {
+   "id": "Q2",
+   "short": "必填",
+   "question": "哪些題目設成必填？",
+   "answer": "姓名、聯絡方式、志願組別、年級必填",
+   "edited": true,
+   "followedRecommendation": false
+  },
+  {
+   "id": "Q3",
+   "short": "截止",
+   "question": "報名截止時間定在哪一天？",
+   "answer": "博覽會後三天",
+   "effect": "有週末可以考慮，幹部還有兩天整理。",
+   "followedRecommendation": true,
+   "note": "如果幹部會議提前要告訴我"
+  },
+  {
+   "id": "Q4",
+   "short": "通知",
+   "question": "錄取結果怎麼通知？",
+   "answer": "用表單留的信箱一次寄出",
+   "effect": "每個人都收得到，幹部要先核對信箱。",
+   "followedRecommendation": true
+  },
+  {
+   "id": "Q5",
+   "short": "舊資料",
+   "question": "上學期的報名資料怎麼處理？",
+   "answer": "先下載備份，再清空表單",
+   "effect": "新表乾淨，舊資料還找得到。",
+   "followedRecommendation": true
+  },
+  {
+   "id": "Q6",
+   "short": "試填",
+   "question": "正式開放前要不要先找人試填？",
+   "answer": "找兩位新生和一位幹部各試填一次",
+   "other": true,
+   "followedRecommendation": false
+  }
+ ],
+ "doNow": [
+  {
+   "id": "T1",
+   "text": "照你選的題數重排報名表",
+   "output": "新表單的編輯連結",
+   "acceptance": "題數和你選的一樣，用手機從頭填一次不超過三分鐘"
+  },
+  {
+   "id": "T2",
+   "text": "設定必填和截止時間",
+   "output": "設定畫面截圖",
+   "acceptance": "必填題和截止時間跟你選的一樣，截止後表單自動關閉"
+  },
+  {
+   "id": "T4",
+   "text": "把新表連結交給你",
+   "output": "新表單的填寫連結",
+   "acceptance": "你用手機點得開、填得完"
+  }
+ ],
+ "keepDecisions": [
+  {
+   "id": "A1",
+   "text": "表單標題沿用「社團報名表」，不改名。",
+   "reason": "改名會讓去年的連結說明對不上。"
+  },
+  {
+   "id": "A2",
+   "text": "題目順序照「基本資料、志願、其他」排。",
+   "reason": "這是最常見的順序，新生最不用想。"
+  }
+ ],
+ "vetoed": [
+  {
+   "id": "T3",
+   "text": "清空舊表單裡上學期的 180 筆資料",
+   "reason": "清空之後表單不提供復原。",
+   "irreversible": true,
+   "input": "舊表單（上學期）",
+   "output": "備份檔和清空後的截圖",
+   "acceptance": "備份檔筆數是 180，舊表單顯示 0 筆",
+   "section": "todo",
+   "why": "備份我要自己先看過",
+   "changeTo": "備份給我確認後再清空"
+  }
+ ],
+ "plan": {
+  "label": "建議用哪一種助理",
+  "current": "一般方案",
+  "chosen": "進階方案",
+  "changed": true
+ },
+ "steps": [
+  {
+   "title": "整理題目",
+   "status": "done",
+   "goal": "只留下錄取要用的題目",
+   "method": "逐題標出是否影響錄取，沒影響的移走"
+  },
+  {
+   "title": "設定表單",
+   "status": "doing",
+   "goal": "讓表單照你的決定運作",
+   "method": "設定必填、截止時間和通知方式"
+  },
+  {
+   "title": "交付",
+   "status": "todo",
+   "goal": "你拿到可以直接公布的連結",
+   "method": "清掉測試資料，交出連結和一頁說明"
+  }
+ ],
+ "stopRules": [
+  "只做「這次要做」裡的事；其他事要另出確認頁。",
+  "被否決的事禁止做；否決寫了「改成」的，只有也列在「這次要做」才照改，否則先問。",
+  "不能撤回的動作，只有標 consent: true 的才能做。",
+  "答案做起來行不通或有錯，停下回報，不自己換選項。"
+ ],
+ "report": "每件照這樣回報：P-d3f35535-r1 <件號> 完成|停下 — <證據：檔案、連結或輸出>。沒有證據不算完成。"
+}

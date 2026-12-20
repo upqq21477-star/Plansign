@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.11 — 2026-12-20 (task pack)
+- New `task-pack/tools/make_pack.js`: builds a task pack from the confirm page's output files only (page data + reply text; also a built `.html` or a link). It checks the fingerprint, parses the reply with the page's own code, rebuilds the reply and refuses if it differs, refuses missing consent for irreversible items, and makes no pack for "misunderstood".
+- Output: `page.answered.json` (the record, opens read-only), `pack.json` (`plansign-pack/1`), `handoff.md` (what the next AI reads). Examples in `task-pack/`.
+- Tests: `task-pack/tools/test_pack.js` (272 checks) and confirm-page group C28 (real browser reply → pack). 28 groups pass on both builds (486 / 482 checks). CI runs both.
+- `plansign/2` (task mode inside the full page) is now the old format. The full page stays as a backup until a real cross-AI handoff has been tested.
+- To-do items may carry `input`, `output` and `acceptance`; the confirm page shows them under the item, so the person approves them. A pack whose items lack `output` or `acceptance` is written with `ready: false` and a `missing` list (exit 4); the tool never fills them in. Samples and `prompt.md` updated.
+- New `draw-confirm/`: draw-confirm board. Circle problems on an image or video frame, auto-numbered notes, difficulty triage before analysis, explanation tab with green / yellow / red numbers, lock intent and copy a generation brief.
+
+## 0.10 — 2026-12-20
+- Confirm-only build `plansign-confirm.html` (about 140 KB, 37% of the full file): shared helpers and styles are taken from the base file at build time, so there is still one source. Examples and links now use it. All 27 test groups pass on both builds.
+- `prompt.md` / `prompt.zh-TW.md`: paste-ready instructions for any AI. `tools/check.js`: checks page data without a browser, using the page's own rules. `ARCHITECTURE.md`: one-minute overview with a verified / not-verified list.
+- Removed `archive/` (old versions and internal notes). They remain in git history.
+- Irreversible items need an explicit "I agree" tap each; consents are written into the reply (`明確同意｜…`). Not vetoing is no longer consent.
+- Page data validation now matches the spec: missing `effect`, invalid inline images, duplicate sentence numbers in a group, and answered pages missing answers are rejected.
+- Build and test files renamed (`build.py`, `test.js`, …); GitHub Actions rebuilds and runs all tests on every change to `confirm-page/`.
+- One link opens a page: `tools/make_link.py` puts the compressed page data after `#` in the link (never sent to the server). Cut links show an error, not a partial page.
+- English interface: `"lang": "en"` in the page data switches every label, help text, error message and the reply words to English. Chinese pages are unchanged. New `example.en.html`.
+- 27 test groups, 474 checks pass (Chromium, phone-size viewport). GitHub Actions run green.
+
+## 0.9 restructure — 2026-12-20
+- Repository split into `confirm-page/`, `task-pack/`, `archive/`; bilingual READMEs; MIT license.

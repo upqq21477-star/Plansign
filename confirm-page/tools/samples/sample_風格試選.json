@@ -1,0 +1,70 @@
+{
+ "format": "plansign-page/1",
+ "kind": "start",
+ "title": "報名表的樣子",
+ "round": 1,
+ "intent": {
+  "text": "你要幫新報名表挑一個樣子，再定一件設定。",
+  "because": "樣子用講的講不清楚，直接看圖選比較快。"
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "short": "提醒信",
+   "title": "截止前要不要寄提醒信？",
+   "difference": "寄了會多收到一些報名，也多一封信。",
+   "options": [
+    {
+     "label": "截止前一天寄一次",
+     "effect": "多收到一些拖到最後的人。"
+    },
+    {
+     "label": "不寄",
+     "effect": "最清靜，可能漏掉一些人。"
+    },
+    {
+     "label": "前三天每天寄",
+     "effect": "收到最多，也最容易被嫌煩。"
+    }
+   ],
+   "recommend": "截止前一天寄一次",
+   "confidence": "中",
+   "basis": "一次提醒是常見做法，沒有你們的數據。",
+   "wrongIf": "如果新生普遍不看信，就沒有用。"
+  },
+  {
+   "id": "Q2",
+   "short": "樣子",
+   "type": "style",
+   "title": "哪一個樣子最像你們社團？",
+   "background": "三張圖的題目內容一樣，只有顏色和形狀不同。",
+   "options": [
+    {
+     "label": "清爽藍",
+     "effect": "乾淨、正式。",
+     "image": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTgwIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2VhZjJmZiIvPjxjaXJjbGUgY3g9IjE5MCIgY3k9IjUyIiByPSIzMCIgZmlsbD0iIzJmNWZkMCIvPjxyZWN0IHg9IjI0IiB5PSIxMjgiIHdpZHRoPSIxMjAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjMmY1ZmQwIi8+PHJlY3QgeD0iMjQiIHk9IjE1MCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iIzJmNWZkMCIgb3BhY2l0eT0iLjU1Ii8+PC9zdmc+",
+      "alt": "淺藍底、深藍圓形和橫條"
+     }
+    },
+    {
+     "label": "活力橘",
+     "effect": "熱鬧、年輕。",
+     "image": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTgwIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2ZmZjFlMyIvPjxyZWN0IHg9IjE2MCIgeT0iMjIiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE0IiBmaWxsPSIjZTA2NjFmIi8+PHJlY3QgeD0iMjQiIHk9IjEyOCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxNCIgcng9IjciIGZpbGw9IiNlMDY2MWYiLz48cmVjdCB4PSIyNCIgeT0iMTUwIiB3aWR0aD0iNzYiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjZTA2NjFmIiBvcGFjaXR5PSIuNTUiLz48L3N2Zz4=",
+      "alt": "淺橘底、橘色圓角方塊和橫條"
+     }
+    },
+    {
+     "label": "沉穩綠",
+     "effect": "安靜、耐看。",
+     "image": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTgwIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2U2ZjRlZSIvPjxwYXRoIGQ9Ik0xNjAgODAgMTkwIDI0bDMwIDU2eiIgZmlsbD0iIzBmNmU1YyIvPjxyZWN0IHg9IjI0IiB5PSIxMjgiIHdpZHRoPSIxMjAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjMGY2ZTVjIi8+PHJlY3QgeD0iMjQiIHk9IjE1MCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iIzBmNmU1YyIgb3BhY2l0eT0iLjU1Ii8+PC9zdmc+",
+      "alt": "淺綠底、深綠三角形和橫條"
+     }
+    }
+   ],
+   "allowOther": false
+  }
+ ]
+}

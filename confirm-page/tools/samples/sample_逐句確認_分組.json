@@ -1,0 +1,48 @@
+{
+ "format": "plansign-page/1",
+ "kind": "intent",
+ "title": "社團報名表改版的想法",
+ "round": 2,
+ "intent": {
+  "text": "你要我把下面三句記成這次的要求。",
+  "because": "之後的工作都會照這三句判斷做得對不對。"
+ },
+ "questions": [
+  {
+   "id": "S1",
+   "n": 1,
+   "group": {
+    "id": "N-12",
+    "label": "報名表要求",
+    "mark": "sha256:3fa9c1d20b77"
+   },
+   "short": "三分鐘",
+   "title": "這句記得對嗎？",
+   "quote": "新生用手機三分鐘內要填得完。"
+  },
+  {
+   "id": "S2",
+   "n": 2,
+   "group": {
+    "id": "N-12",
+    "label": "報名表要求",
+    "mark": "sha256:3fa9c1d20b77"
+   },
+   "short": "不刪志願",
+   "title": "這句記得對嗎？",
+   "quote": "志願組別那一題不能刪。"
+  },
+  {
+   "id": "S3",
+   "n": 1,
+   "group": {
+    "id": "N-13",
+    "label": "舊資料",
+    "mark": "sha256:88e0a4b6c1d9"
+   },
+   "short": "先備份",
+   "title": "這句記得對嗎？",
+   "quote": "舊資料要先備份才能清。"
+  }
+ ]
+}

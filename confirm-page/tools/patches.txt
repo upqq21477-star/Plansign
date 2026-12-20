@@ -1,0 +1,72 @@
+@@@rep 標題版號
+<title>Plansign 0.6 · 任務確認</title>
+===
+<title>Plansign 0.10 · 任務確認</title>
+@@@rep 頁首版號
+<span class="version">0.6</span>
+===
+<span class="version">0.10</span>
+@@@rep 頁面資料區塊
+<script id="embedded" type="application/json"></script>
+===
+<script id="embedded" type="application/json"></script>
+<script id="pagedata" type="application/json"></script>
+@@@rep 選單入口
+${btn('help',ic('guide')+'怎麼使用 Plansign？')}</div><small>Plansign 0.6 · 繁體中文 · 單一離線檔案</small>
+===
+${btn('pgOpen',ic('list')+'確認頁模式（一頁多題）')}${btn('help',ic('guide')+'怎麼使用 Plansign？')}</div><small>Plansign 0.10 · 繁體中文 · 單一離線檔案</small>
+@@@rep 按鍵分流
+ try{dispatch(b.dataset.a,b.dataset.k,b)}catch(err)
+===
+ try{(b.dataset.a.startsWith('pg')?pgAct:dispatch)(b.dataset.a,b.dataset.k,b)}catch(err)
+@@@rep 重畫分流
+function render(){
+ if(view)return renderView();
+===
+function render(){
+ if(PG)return pgRender();
+ if(view)return renderView();
+@@@rep 開頁分流
+ focus();if(!invalid)persist();render();
+===
+ focus();
+ const pageRaw=($('pagedata')?.textContent||'').trim();
+ if(pageRaw){pgStart(pageRaw,true);pgRender();return}
+ if(pgHashData()){pgFromHash();return}
+ if(!invalid)persist();render();
+@@@rep 匯出不夾帶頁面資料
+(_,open,end)=>open+json+end);
+===
+(_,open,end)=>open+json+end).replace(/(<script id="pagedata" type="application\/json">)[\s\S]*?(<\/script>)/,'$1$2');
+@@@rep 加程式
+function boot(){
+===
+<<JS>>
+function boot(){
+@@@rep 加樣式
+</style>
+===
+<<CSS>>
+</style>
+@@@rep 下載鍵（12-20：平台頁面走平台下載、被框住拿不到跳複製、一般瀏覽器照舊下載）
+function download(name,body){
+ let uri=URL.createObjectURL(new Blob([body],{type:name.endsWith('.html')?'text/html;charset=utf-8':name.endsWith('.json')?'application/json;charset=utf-8':'text/plain;charset=utf-8'}));
+ let a=document.createElement('a');a.href=uri;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(uri),20000)
+}
+===
+function download(name,body){
+ // 12-20 t20261219-small-batch1：平台頁面不准 <a download>，按了沒反應。先走平台的下載功能（頁面要宣告 downloads），拿不到或被拒就跳全文加複製鍵。
+ // 12-20 t20261220-gh-confirm-sync：不在平台（一般瀏覽器、最上層視窗）照舊直接下載；只有被框住又沒有平台下載功能時才跳複製。
+ const fb=()=>textOut('下載不了，改用複製：'+name,body);
+ let d=null;
+ try{d=window.claude&&window.claude.use?window.claude.use('downloads'):null}catch{d=null}
+ if(!d){
+  let top=false;try{top=window.top===window.self}catch{top=false}
+  if(!top)return fb();
+  try{
+   let uri=URL.createObjectURL(new Blob([body],{type:name.endsWith('.html')?'text/html;charset=utf-8':name.endsWith('.json')?'application/json;charset=utf-8':'text/plain;charset=utf-8'}));
+   let a=document.createElement('a');a.href=uri;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(uri),20000);return
+  }catch{return fb()}
+ }
+ Promise.race([Promise.resolve(d),new Promise(r=>setTimeout(()=>r(null),3000))]).then(x=>x?x.save({filename:name,data:body}).then(()=>toast('已存檔：'+name)):fb()).catch(fb);
+}
