@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>畫圖確認板</title>
+<meta name="claude:search" content="通用標記板：放一張圖片、一段影片或一個網頁的快照，按暫停後在上面圈起來、拉箭頭、摳一塊搬位置，每一處旁邊寫說明，儲存後交給 Claude 照著改。像上課用的觸控白板，標的是位置和文字，不是截圖。">
+<!-- @@VERSION@@ -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#141517);--card:light-dark(#fff,#202226);--tx:light-dark(#191919,#ececec);--mut:light-dark(#5b5f66,#a5a9b0);--bd2:light-dark(#8a8a8a,#6b6f76);--acc:light-dark(#1f6fc8,#5aa2ff);--onacc:light-dark(#fff,#0c1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+.snp-pop *,.snp-list *,.snp-col *,.snp-warn *{min-width:auto}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;overflow-x:clip}
+#bar{position:fixed;top:0;left:0;right:0;height:58px;z-index:900;background:var(--card);border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:6px;padding:0 160px 0 8px}
+#bar h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#back{min-height:44px;min-width:44px;border:1px solid var(--bd2);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-size:15px;padding:0 10px;flex:none}
+main{padding-top:58px}
+#home{padding:12px;max-width:720px;margin:0 auto}
+#home h2{font-size:16px;margin:18px 0 6px}
+.add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.add label,.go{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer;text-align:center;padding:6px}
+.add label small{font-weight:400;color:var(--mut);font-size:12px}
+.add input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.add label:focus-within{outline:3px solid var(--acc)}
+#webrow{display:none;gap:6px;margin-top:8px}#webrow.on{display:flex}
+.pick{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--bd2);border-radius:12px;background:var(--card);color:var(--tx);font-weight:600;margin-right:8px;cursor:pointer}.pick input{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:3px solid var(--acc)}
+#url{flex:1;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--bd2);border-radius:10px;padding:0 10px;background:var(--card);color:var(--tx)}
+.go{min-height:44px;flex:none;padding:0 14px;background:var(--acc);color:var(--onacc);border:0;font:inherit;font-weight:600}
+.msg{margin:8px 0 0;color:var(--mut);font-size:14px}
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#list li{background:var(--card);border:1px solid var(--bd2);border-radius:12px}
+#list button{width:100%;min-height:56px;border:0;background:none;color:var(--tx);font:inherit;text-align:left;padding:8px 12px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+#list b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+#list small{color:var(--mut);font-size:13px}
+.how{font-size:14px;color:var(--mut);margin:6px 0 0;padding-left:20px}
+#view{display:none}#view.on{display:block}#home[hidden]{display:none}
+.pic{position:relative;width:100%;line-height:0}
+.pic img{width:100%;height:auto;display:block}
+.bx{position:absolute;background-image:var(--im)!important;background-size:var(--bs)!important;background-position:var(--bp)!important;background-repeat:no-repeat!important}
+.bx.cd{background-color:rgba(0,0,0,.01)}
+body:has(.snp-ov) #bar>*{visibility:hidden}
+.bx>span{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;color:transparent;font-size:1px;pointer-events:none}
+#view video{width:100%;max-height:calc(100vh - 70px);display:block;background:#000}
+.tip{padding:8px 12px;font-size:14px;color:var(--mut)}
+#old{display:inline-block;margin-top:18px;min-height:44px;line-height:44px;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"><button id="back" type="button" hidden aria-label="回到來源清單">‹ 清單</button><h1 id="ttl">畫圖確認板</h1></div>
+<main>
+<section id="home">
+  <h2>要標哪一個？</h2>
+  <div class="add">
+    <label>＋ 圖片<small>從手機選</small><input id="fimg" type="file" accept="image/*"></label>
+    <label>＋ 影片<small>從手機選</small><input id="fvid" type="file" accept="video/*"></label>
+    <label><span>＋ 網頁</span><small>貼網址</small><input id="fweb" type="checkbox" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+  </div>
+  <div id="webrow"><input id="url" type="url" inputmode="url" placeholder="貼上網址" aria-label="網頁網址"><button id="ask" class="go" type="button">送出</button></div>
+  <div id="snaprow" class="msg" hidden><label class="pick">或選快照檔<input id="fsnap" type="file" accept="image/*,.json,application/json" multiple></label><small>一張整頁截圖；有位置表（elements.json）就一起選</small></div>
+  <p class="msg" id="msg" role="status"></p>
+  <ol class="how">
+    <li>打開一個來源，按右上角「暫停」，畫面就定住。</li>
+    <li>標示、箭頭、摳搬，每一處旁邊寫要改什麼，按「儲存」。</li>
+    <li>按「啟動」恢復。標完在對話說一聲「標好了」。</li>
+  </ol>
+  <h2>來源</h2>
+  <ul id="list"></ul>
+  <a id="old" href="@@OLD@@">舊版：選一張圖、圈起來問 Claude 怎麼畫</a>
+</section>
+<section id="view" aria-live="polite"></section>
+</main>
+<script>
+window.SNAP_CFG = { page: 'board', coll: 'marks', heads: '.bx-h', blocks: '.bx', where: () => (window.__boardCur ? window.__boardCur.title : '來源清單'),
+  /* 儲存時併進那筆：哪個來源、圖在畫面上的位置（換算「在圖上的幾成位置」用，跟手機大小無關） */
+  extra: () => (window.__boardGeo ? window.__boardGeo() : {}) };
+</script>
+<script>
+/*@@SNAP@@*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const p2 = n => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '-' + Math.random().toString(36).slice(2, 5); };
+const hm = iso => { const d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const KIND = { image: '圖片', video: '影片', web: '網頁' };
+const ST = { ready: '可以標了', wait: '等 Claude 拍快照（跟 Claude 說「拍快照」）', fail: '拍不到', local: '只在這支裝置' };
+let db = null, assets = null, cloud = [], local = [], cur = null;
+const say = t => { $('msg').textContent = t; };
+
+/* ---------- 來源清單 ---------- */
+function all() { const m = new Map(); cloud.forEach(s => m.set(s.id, s)); local.forEach(s => m.set(s.id, Object.assign({}, m.get(s.id) || {}, s))); return [...m.values()].sort((a, b) => (a.at < b.at ? 1 : -1)); }
+function count(id) { try { return (window.SNAP ? SNAP.marks() : []).filter(m => m.hash === '#s=' + id && !m.done).length; } catch (e) { return 0; } }
+function renderList() {
+  const ul = $('list'); ul.textContent = '';
+  const xs = all(); if (!xs.length) { ul.appendChild(el('li', '', '')).appendChild(el('p', 'tip', '還沒有來源。從上面加一個。')); return; }
+  xs.forEach(s => {
+    const li = el('li'), b = el('button'); b.type = 'button';
+    b.append(el('b', '', s.title || s.src_url || s.id));
+    const n = count(s.id);
+    b.append(el('small', '', KIND[s.kind] + '｜' + (s.local && !s.asset && s.kind !== 'video' ? ST.local : s.kind === 'video' && !s.local ? '影片要重新選檔' : ST[s.status] || s.status) + '｜' + hm(s.at) + (n ? '｜已標 ' + n + ' 張' : '') + (s.reply ? '｜Claude：' + s.reply : '')));
+    b.onclick = () => open(s); li.appendChild(b); ul.appendChild(li);
+  });
+}
+async function put(s) { if (!db) return false; const o = {}; for (const k in s) if (k !== 'local' && k !== 'elData' && s[k] !== undefined) o[k] = s[k]; try { await db.doc('sources/' + s.id).set(o, { merge: true }); return true; } catch (e) { return false; } }
+
+/* ---------- 加來源 ---------- */
+const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+const toJpeg = (src, w, h, max) => new Promise(ok => { const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); c.toBlob(ok, 'image/jpeg', 0.85); });
+$('fimg').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const u = URL.createObjectURL(f); let im; try { im = await loadImg(u); } catch (x) { say('這個檔打不開。換一張 JPG 或 PNG 試試。'); return; }
+  const s = { id: 's' + stamp(), kind: 'image', title: f.name.slice(0, 40), at: new Date().toISOString(), status: 'ready', w: im.naturalWidth, h: im.naturalHeight, local: u };
+  local.push(s); open(s);
+  if (!assets) { say('這張只在這支裝置。標記照樣會送出，但 Claude 看不到原圖。'); return; }
+  try { const a = await assets.upload(await toJpeg(im, s.w, s.h, 1600)); s.asset = a.id; s.url = a.url; await put(s); say('圖片已上傳。'); }
+  catch (x) { say('圖片上傳失敗，只在這支裝置。'); }
+  renderList();
+};
+$('fvid').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const s = { id: 's' + stamp(), kind: 'video', title: f.name.slice(0, 40), at: new Date().toISOString(), status: 'ready', local: URL.createObjectURL(f) };
+  local.push(s); put(s); open(s);
+};
+$('fweb').onchange = e => { $('webrow').classList.toggle('on', e.target.checked); $('snaprow').hidden = !e.target.checked; if (e.target.checked) $('url').focus(); };
+/* 自己拍好的快照：一張整頁截圖，可再加 board_snap.js 產的位置表 elements.json */
+$('fsnap').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ''; const fi = fs.find(f => /^image\//.test(f.type)), fj = fs.find(f => /json$/i.test(f.name) || /json/.test(f.type));
+  if (!fi) { say('要選一張截圖（可以再加 elements.json）。'); return; }
+  let t = null; if (fj) { try { t = JSON.parse(await fj.text()); if (!(t.W > 0 && Array.isArray(t.c))) throw 0; } catch (x) { say('elements.json 讀不懂，先只用截圖。'); t = null; } }
+  const u = URL.createObjectURL(fi); let im; try { im = await loadImg(u); } catch (x) { say('這張截圖打不開。'); return; }
+  const s = { id: 's' + stamp(), kind: 'web', title: ((t && t.src) || fi.name).slice(0, 60), at: new Date().toISOString(), status: 'ready', w: im.naturalWidth, h: im.naturalHeight, local: u, elData: t };
+  local.push(s); open(s);
+  if (!assets) return;
+  try { const a = await assets.upload(await toJpeg(im, s.w, s.h, 2400)); s.asset = a.id; s.url = a.url; if (t) { const b = await assets.upload(new Blob([JSON.stringify(t)], { type: 'application/json' })); s.el = b.id; s.elUrl = b.url; } await put(Object.assign({}, s, { elData: undefined })); } catch (x) {}
+  renderList();
+};
+$('ask').onclick = async () => {
+  const v = $('url').value.trim();
+  if (!/^https?:\/\/\S+$/i.test(v)) { say('網址要用 http 或 https 開頭。'); return; }
+  if (/(youtube\.com|youtu\.be)\//i.test(v)) { say('YouTube 放不進這個板子（平台不准把別的網站放進來）。請在 YouTube 暫停，用手機錄影或截一張，用「＋ 影片」或「＋ 圖片」加進來。'); return; }
+  const s = { id: 's' + stamp(), kind: 'web', title: v.replace(/^https?:\/\//, '').slice(0, 60), src_url: v, at: new Date().toISOString(), status: 'wait' };
+  if (await put(s)) { cloud.push(s); say('已送出。跟 Claude 說一聲「拍快照」，好了這一列會變成「可以標了」。'); }
+  else { local.push(Object.assign(s, { local: '' })); say('現在沒連線。把網址直接貼到對話給 Claude。'); }
+  $('url').value = ''; renderList();
+};
+
+/* ---------- 打開一個來源 ---------- */
+const view = $('view');
+function home() { cur = window.__boardCur = null; view.textContent = ''; view.classList.remove('on'); $('home').hidden = false; $('back').hidden = true; $('ttl').textContent = '畫圖確認板'; history.replaceState(null, '', location.pathname + location.search); renderList(); }
+$('back').onclick = () => { if (document.querySelector('.snp-ov')) { say(''); return; } home(); };
+async function open(s) {
+  say(''); cur = window.__boardCur = s; $('home').hidden = true; view.textContent = ''; view.classList.add('on'); $('back').hidden = false; $('ttl').textContent = s.title || s.id;
+  history.replaceState(null, '', location.pathname + location.search + '#s=' + s.id); scrollTo(0, 0);
+  if (s.kind === 'video') {
+    if (!s.local) { view.appendChild(el('p', 'tip', '影片沒有上傳，只在選檔的那支裝置播放。回上一頁用「＋ 影片」再選一次同一支。')); return; }
+    const v = el('video'); v.src = s.local; v.controls = true; v.playsInline = true; v.preload = 'metadata'; view.appendChild(v);
+    view.appendChild(el('p', 'tip', '播到要改的地方，直接按右上角「暫停」，會記下第幾秒。'));
+    v.addEventListener('pause', () => { if (document.querySelector('.snp-ov')) frame(v, s); });
+    return;
+  }
+  if (s.kind === 'web' && s.status !== 'ready') { view.appendChild(el('p', 'tip', s.status === 'fail' ? '這個網頁拍不到快照' + (s.note ? '：' + s.note : '。') : '還在等 Claude 拍快照。好了這裡會出現網頁畫面。')); return; }
+  const src = s.local || s.url || (s.asset ? '/_blob/' + s.asset : '');
+  const box = el('div', 'pic'), im = el('img'); im.alt = s.title || ''; im.src = src; box.appendChild(im); view.appendChild(box);
+  if (s.elData) boxes(box, s.elData, src);
+  else if (s.el) { try { const t = await (await fetch(s.elUrl || '/_blob/' + s.el)).json(); if (cur === s) boxes(box, t, src); } catch (e) { view.appendChild(el('p', 'tip', '位置表讀不到，只能用座標標。')); } }
+}
+/* 網頁快照：照位置表在圖上疊一層看不見的塊，標記層就認得出「標到哪一塊」；摳搬時那一塊帶著自己的畫面浮起來 */
+function boxes(root, t, src) {
+  const W = t.W, H = t.H, url = 'url("' + String(src).replace(/"/g, '%22') + '")';
+  const add = (par, n, px, py, pw, ph) => (n.c || []).forEach(c => {
+    if (!(c.w > 0 && c.h > 0)) return;
+    const d = el('div', 'bx' + (c.cd ? ' cd' : '') + (/^h[1-4]$/.test(c.t) ? ' bx-h' : '')); d.id = 'e-' + c.k;
+    d.style.cssText = 'left:' + ((c.x - px) / pw * 100) + '%;top:' + ((c.y - py) / ph * 100) + '%;width:' + (c.w / pw * 100) + '%;height:' + (c.h / ph * 100) + '%;--im:' + url +
+      ';--bs:' + (W / c.w * 100) + '% auto;--bp:' + (c.w < W ? c.x / (W - c.w) * 100 : 0) + '% ' + (c.h < H ? c.y / (H - c.h) * 100 : 0) + '%';
+    d.appendChild(el('span', '', c.tx || '')); par.appendChild(d); add(d, c, c.x, c.y, c.w, c.h);
+  });
+  add(root, t, 0, 0, W, H);
+}
+/* 影片：暫停標記時，把那一格存成小圖給 Claude（不傳整支影片） */
+async function frame(v, s) {
+  if (!assets || !db || !v.videoWidth) return;
+  try {
+    const b = await toJpeg(v, v.videoWidth, v.videoHeight, 960), a = await assets.upload(b), t = Math.round(v.currentTime * 100) / 100;
+    await db.doc('frames/' + s.id + '_' + Math.round(t * 100)).set({ src: s.id, title: s.title, t, asset: a.id, url: a.url, at: new Date().toISOString() });
+  } catch (e) {}
+}
+window.__boardGeo = () => {
+  if (!cur) return {}; const tgt = view.querySelector('.pic img,video'); if (!tgt) return { src: cur.id };
+  const r = tgt.getBoundingClientRect();
+  return { src: cur.id, geo: { kind: cur.kind, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), iw: tgt.naturalWidth || tgt.videoWidth || 0, ih: tgt.naturalHeight || tgt.videoHeight || 0 } };
+};
+
+/* ---------- 雲端 ---------- */
+const use = n => (self.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null));
+use('assets').then(a => { assets = a; });
+use('db').then(d => {
+  db = d; if (!d) return;
+  d.collection('sources').onSnapshot(q => { cloud = q.docs.map(x => x.data()).filter(x => x && x.id); renderList(); if (cur) { const n = cloud.find(x => x.id === cur.id); if (n && cur.kind === 'web' && n.status !== cur.status && !document.querySelector('.snp-ov')) open(Object.assign({}, cur, n)); } }, () => {});
+});
+renderList();
+if (/^#s=/.test(location.hash)) setTimeout(() => { const s = all().find(x => '#s=' + x.id === location.hash); if (s) open(s); }, 1500);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#url').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

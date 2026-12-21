@@ -2,9 +2,9 @@ name: confirm-page tests
 
 on:
   push:
-    paths: ['confirm-page/**', 'task-pack/**', '.github/workflows/test.yml']
+    paths: ['confirm-page/**', 'task-pack/**', 'draw-confirm/**', '.github/workflows/test.yml']
   pull_request:
-    paths: ['confirm-page/**', 'task-pack/**', '.github/workflows/test.yml']
+    paths: ['confirm-page/**', 'task-pack/**', 'draw-confirm/**', '.github/workflows/test.yml']
   workflow_dispatch:
 
 jobs:
@@ -40,6 +40,11 @@ jobs:
           cmp /tmp/ex/example-pack.json task-pack/example-pack.json
           cmp /tmp/ex/example-handoff.md task-pack/example-handoff.md
           cmp /tmp/ex/example-reply.txt task-pack/example-reply.txt
+      - name: Markup board rebuild must be byte-identical
+        working-directory: draw-confirm/tools
+        run: |
+          python3 build_board.py --src board.src.html --snap ../snap-mark.js --out /tmp/markup-board.html --public
+          cmp /tmp/markup-board.html ../markup-board.html
       - name: Install Playwright
         working-directory: confirm-page/tools
         run: |
@@ -52,6 +57,13 @@ jobs:
       - name: Run tests (confirm-only page)
         working-directory: confirm-page/tools
         run: node test.js ../plansign-confirm.html /tmp/out/lite
+      - name: Run tests (markup board)
+        working-directory: draw-confirm/tools
+        env:
+          NODE_PATH: ${{ github.workspace }}/confirm-page/tools/node_modules
+        run: |
+          node board_snap.js ../../confirm-page/example.html /tmp/snap
+          node test_board.js ../markup-board.html /tmp/snap test.webm ../screenshot-explain.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

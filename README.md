@@ -22,7 +22,7 @@ Or download [`confirm-page/example.en.html`](confirm-page/example.en.html) (Engl
 |---|---|---|
 | [`confirm-page/`](confirm-page/) | The confirm page: one offline HTML file (`plansign-confirm.html`, about 140 KB) plus its data format `plansign-page/1` | Works; tests pass in a phone-size browser |
 | [`task-pack/`](task-pack/) | Turns a confirm page plus its reply into a task pack another AI can work from (`plansign-pack/1`) | `tools/make_pack.js`, reads only the confirm page's output files |
-| [`draw-confirm/`](draw-confirm/) | Draw-confirm board: circle problems on an image or video frame, numbered notes, the AI states its understanding and feasibility (green / yellow / red) before anything is generated | Early (v2); works inside a Claude artifact, offline fallback elsewhere |
+| [`draw-confirm/`](draw-confirm/) | Markup board (v3): mark what to change on any web page, image or video without screenshots; plus the draw-confirm board: circle problems on an image or video frame, numbered notes, the AI states its understanding and feasibility (green / yellow / red) before anything is generated | Early (v2); works inside a Claude artifact, offline fallback elsewhere |
 | [`docs/`](docs/) | Why it exists and the rules learned from real failures ([English](docs/en/)) | — |
 
 ## Use it with your AI (phone only, 3 steps)

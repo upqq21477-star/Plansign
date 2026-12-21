@@ -8,6 +8,34 @@ Circle problems on an image or a video frame, get a numbered note for each, and 
 
 *Screenshot: a made-up picture, three circles, and a sample AI reply (mocked) on the explanation tab. 截圖：自製示範圖、三個圈、示範用的 AI 回覆。*
 
+## New: markup board (v3) / 新：通用標記板（v3）
+
+Try it: open `draw-confirm/markup-board.html` on this repository's GitHub Pages site (same address as the links in the main README, plus `draw-confirm/markup-board.html`).
+
+`markup-board.html` — point at what needs changing on **any web page, image or video**, without screenshots. Open a source, tap **暫停 (Pause)** top-right, then circle a spot, draw an arrow, or lift a block and drag it where it should go. A note box opens right beside each mark; after you confirm, only the mark and its number remain. **儲存 (Save)**, then **啟動 (Resume)**. **結算 (Wrap up)** lists every sheet and mark. Resuming with unsaved marks warns you first.
+
+`markup-board.html`：在**任何網頁、圖片、影片**上直接指出要改的地方，不用截圖。打開一個來源，按右上角「暫停」，圈、拉箭頭、或把一塊摳起來拖到要放的位置；每一處旁邊直接打說明，確認後只剩標示和編號。「儲存」後「啟動」恢復，「結算」看全部。沒存就啟動會先警告。
+
+What gets saved is **coordinates and text, not pictures**: for a web snapshot, which block you marked (its stable id and text) and where inside the picture (as fractions, so phone and desktop agree). An AI reading the marks needs no image at all for most of them; for photos and video frames it only needs a small crop around each mark (`tools/board_read.py --crop`).
+存的是**座標和文字**：網頁快照會記你標到哪一塊（固定編號和上面的字）、在圖上的幾成位置，手機電腦換算一致。讀標記的 AI 多半不用看圖；照片和影片只切標記附近一小塊。
+
+| Source / 來源 | How / 怎麼放 | What is recorded / 記什麼 |
+|---|---|---|
+| Image 圖片 | ＋ 圖片, pick a file | position in the picture |
+| Video 影片 | ＋ 影片, pick a file; pause where needed | the second, position in the frame (inside a Claude artifact also a small still of that frame) |
+| Web page 網頁 | ＋ 網頁 → pick a snapshot: `snap.jpg` + `elements.json` from `tools/board_snap.js`, or just a full-page screenshot | the block (id + text) and position; screenshot only: position |
+
+Limits (verified from the platform rules, not by trying every site): a page cannot embed other sites or YouTube, so web pages come in as snapshots and YouTube as a screen recording or screenshot. Outside a Claude artifact, marks stay on the device: use **複製全部 (Copy all)** in 結算 and paste into any AI chat.
+限制：頁面不能嵌入別的網站和 YouTube，所以網頁用快照、YouTube 用錄影或截圖。不在 Claude artifact 裡時標記只存在這台裝置，用結算裡的「複製全部」貼給任何 AI。
+
+- `snap-mark.js`: the marking layer on its own. Add it to any page of yours with one `<script>`; settings are listed at the top of the file. 標記層本身，一個 `<script>` 就能裝進你自己的網頁。
+- `tools/board_snap.js <page.html|url|screenshot> <out-dir> [--open]`: phone-width snapshot + element table (Node + Playwright). `--open` expands collapsed sections first.
+- `tools/board_read.py <dir> [--crop]`: turns saved marks into one line per mark (source, block, position, note).
+- `tools/build_board.py`, `tools/test_board.js`: rebuild and test (CI checks the rebuild is byte-identical; 52 checks in phone-size Chromium, mocked cloud). Not yet verified on a real phone: video stills and uploads inside an artifact. A real Android phone has saved a mark to an artifact database.
+
+The older board below (`draw-confirm.html`, circle → ask the AI → lock the intent before generating images) is unchanged; the new board links to it.
+下面是舊版（`draw-confirm.html`，圈圖→問 AI→出圖前鎖意圖），沒有改，新板子首頁最下面有連結。
+
 ## How it works / 怎麼用
 
 1. Load an image, or a video and grab a frame. 放圖；影片停在某一格按「抓這一格來畫」。

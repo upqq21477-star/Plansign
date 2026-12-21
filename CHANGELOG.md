@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12 — 2026-12-21 (markup board)
+- New `draw-confirm/markup-board.html`: one board for images, videos and web-page snapshots. Pause, then mark (circle or tap), arrow, or lift a block and drag it; each mark has its note right beside it; save, resume (warns if unsaved), wrap up. Saves coordinates and text, not pictures.
+- New `draw-confirm/snap-mark.js`: the marking layer as a single file for any page. Each mark keeps the marked block's stable key and its position inside that block, so it can be found again after the page changes or on another screen size.
+- New tools: `board_snap.js` (phone-width snapshot + element table), `board_read.py` (marks to text, optional small crops), `build_board.py`, `test_board.js` (52 checks). CI rebuilds the board byte-identically and runs the tests.
+- Web pages and YouTube cannot be embedded in a page (platform rule), so web pages come in as snapshots and YouTube as a recording or screenshot.
+
 ## 0.11.1 — 2026-12-21
 - Task pack id now includes a hash of the answers (`P-<page>-r<round>-<answers>`). Before, the same page and round answered differently got the same id, so an old pack could be mistaken for a new one. Found by an outside review.
 - `test_pack.js` passes `--base` to `make_link.py`, so it also passes in a copy with no git remote (a downloaded zip).

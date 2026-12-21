@@ -20,7 +20,7 @@ AI 需要你做決定時，Plansign 把問題做成一頁，手機就能答。�
 |---|---|---|
 | [`confirm-page/`](confirm-page/) | 確認頁：一個離線網頁檔，加上資料格式 `plansign-page/1` | 可用；模擬手機測試通過 |
 | [`task-pack/`](task-pack/) | 把確認頁和回覆變成任務包，交給另一個 AI 接手（`plansign-pack/1`） | `tools/make_pack.js`，只讀確認頁的產出檔 |
-| [`draw-confirm/`](draw-confirm/) | 畫圖確認板：在圖或影片畫面上圈問題、自動編號，AI 出圖前先回述意圖和可行性（綠黃紅） | 早期（v2）；在 Claude artifact 裡可直接分析，其他瀏覽器可離線標記 |
+| [`draw-confirm/`](draw-confirm/) | 通用標記板（v3）：在任何網頁、圖片、影片上直接標要改的地方，不用截圖；另有畫圖確認板：在圖或影片畫面上圈問題、自動編號，AI 出圖前先回述意圖和可行性（綠黃紅） | 早期（v2）；在 Claude artifact 裡可直接分析，其他瀏覽器可離線標記 |
 | [`docs/`](docs/) | 為什麼要做、從真實失敗學到的規則（[英文](docs/en/)） | — |
 
 ## 接上你的 AI（只用手機，3 步）
