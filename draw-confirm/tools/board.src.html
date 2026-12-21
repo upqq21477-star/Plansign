@@ -8,6 +8,7 @@
 <!-- @@VERSION@@ -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#141517);--card:light-dark(#fff,#202226);--tx:light-dark(#191919,#ececec);--mut:light-dark(#5b5f66,#a5a9b0);--bd2:light-dark(#8a8a8a,#6b6f76);--acc:light-dark(#1f6fc8,#5aa2ff);--onacc:light-dark(#fff,#0c1420)}
+:root{--tx2:var(--mut);--ln:var(--bd2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .snp-pop *,.snp-list *,.snp-col *,.snp-warn *{min-width:auto}
@@ -43,12 +44,13 @@ body:has(.snp-ov) #bar>*{visibility:hidden}
 .bx>span{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;color:transparent;font-size:1px;pointer-events:none}
 #view video{width:100%;max-height:calc(100vh - 70px);display:block;background:#000}
 .tip{padding:8px 12px;font-size:14px;color:var(--mut)}
+#snaprow small{display:block;font-size:14px;margin-top:4px}
 #toai{border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin:10px 0}
 #toai p{margin:0 0 8px}
 #toai .row{display:flex;gap:8px;flex-wrap:wrap}
 #toai a,#toai button{min-height:44px;padding:0 16px;border-radius:10px;font:inherit;display:inline-flex;align-items:center;text-decoration:none}
-#toai a{background:var(--acc);color:#fff;font-weight:700}
-#toai button{border:1px solid var(--line,#999);background:transparent;color:inherit}
+#toai a{background:var(--acc);color:var(--onacc);font-weight:700}
+#toai button{border:1px solid var(--bd2);background:transparent;color:inherit}
 #toai small{display:block;margin-top:8px;color:var(--mut)}
 #old{display:inline-block;margin-top:18px;min-height:44px;line-height:44px;color:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -64,14 +66,14 @@ body:has(.snp-ov) #bar>*{visibility:hidden}
     <label>＋ 影片<small>從手機選</small><input id="fvid" type="file" accept="video/*"></label>
     <label><span>＋ 網頁</span><small>貼網址</small><input id="fweb" type="checkbox" style="position:absolute;opacity:0;width:1px;height:1px"></label>
   </div>
-  <div id="webrow"><input id="url" type="url" inputmode="url" placeholder="貼上網址" aria-label="網頁網址"><button id="ask" class="go" type="button">送出</button></div>
-  <div id="snaprow" class="msg" hidden><label class="pick">或選快照檔<input id="fsnap" type="file" accept="image/*,.json,application/json" multiple></label><small>一張整頁截圖；有位置表（elements.json）就一起選</small></div>
+  <div id="webrow"><input id="url" type="url" inputmode="url" placeholder="貼上網址" aria-label="網頁網址"><button id="ask" class="go" type="button">加入</button></div>
+  <div id="snaprow" class="msg" hidden><label class="pick">或選快照檔<input id="fsnap" type="file" accept="image/*,.json,application/json" multiple></label><small>選一張整頁截圖（有 elements.json 就一起選）</small></div>
   <p class="msg" id="msg" role="status"></p>
-  <div id="toai" hidden><p id="toaiN"></p><div class="row"><a id="toaiGo" href="https://claude.ai/new" target="_blank" rel="noopener">交給 @@CLAUDE@@ ↗</a><button id="toaiCp" type="button">複製</button></div><small>會開一個新的 @@CLAUDE@@ 對話，標記內容已經填好，按送出就行。想讓標記自動同步：把這個頁面交給 @@CLAUDE@@ 發布成 artifact（做法在 Plansign 倉庫 draw-confirm/use-with-claude.md）。</small></div>
+  <div id="toai" hidden><p id="toaiN"></p><div class="row"><a id="toaiGo" href="https://claude.ai/new" target="_blank" rel="noopener">交給 @@CLAUDE@@ ↗</a><button id="toaiCp" type="button">複製</button></div><small>會開新的 @@CLAUDE@@ 對話，內容已填好，按送出就行。</small></div>
   <ol class="how">
     <li>打開一個來源，按右上角「暫停」，畫面就定住。</li>
-    <li>標示、箭頭、摳搬，每一處旁邊寫要改什麼，按「儲存」。</li>
-    <li>按「啟動」恢復。標完在對話說一聲「標好了」。</li>
+    <li>圈出要改的地方，旁邊寫要改什麼，按「儲存」。</li>
+    <li>按「啟動」回到畫面。標完去對話說「標好了」。</li>
   </ol>
   <h2>來源</h2>
   <ul id="list"></ul>
@@ -84,7 +86,7 @@ window.SNAP_CFG = { page: 'board', coll: 'marks', heads: '.bx-h', blocks: '.bx',
   /* 儲存時併進那筆：哪個來源、圖在畫面上的位置（換算「在圖上的幾成位置」用，跟手機大小無關） */
   extra: () => (window.__boardGeo ? window.__boardGeo() : {}),
   /* 沒連上雲端時，結算畫面多一句：首頁有「交給 Claude」 */
-  onDone: () => (window.SNAP && SNAP.state() !== 'on' ? '也可以回首頁按「交給 @@CLAUDE@@」：開新對話、內容自動填好。' : '') };
+  onDone: () => (window.SNAP && SNAP.state() !== 'on' ? '或按「回到頁面」，在首頁按「交給 @@CLAUDE@@」：開新對話、內容自動填好。' : '') };
 </script>
 <script>
 /*@@SNAP@@*/
@@ -109,14 +111,14 @@ function toai() {
   const box = $('toai'); if (!box || !window.SNAP) return;
   const xs = pending(), n = xs.reduce((k, m) => k + (m.strokes || []).length, 0);
   box.hidden = !xs.length || SNAP.state() === 'on'; if (box.hidden) return;
-  $('toaiN').textContent = '有 ' + xs.length + ' 張、' + n + ' 處標記還沒交出去。';
+  $('toaiN').textContent = '有 ' + xs.length + ' 張、' + n + ' 處標記還沒交給 @@CLAUDE@@。';
   const q = AI_URL + encodeURIComponent(aiText());
-  $('toaiGo').href = q.length <= AI_MAX ? q : AI_URL + encodeURIComponent('我從標記板複製了要改的地方，下一則貼上。');
+  $('toaiGo').href = q.length <= AI_MAX ? q : AI_URL + encodeURIComponent('以下是我從標記板複製的、要改的地方：');
   $('toaiGo').dataset.long = q.length > AI_MAX ? '1' : '';
 }
-function copyAi(after) { const t = aiText(); try { navigator.clipboard.writeText(t).then(() => say(after || '已複製。回對話貼上就好。'), () => say('自動複製不了：按右上「暫停」→「結算」→「複製全部」。')); } catch (e) { say('自動複製不了：按右上「暫停」→「結算」→「複製全部」。'); } }
+function copyAi(after) { const t = aiText(); try { navigator.clipboard.writeText(t).then(() => say(after || '已複製。回對話貼上就好。'), () => say('自動複製不了：按右上「結算」→「複製全部」。')); } catch (e) { say('自動複製不了：按右上「結算」→「複製全部」。'); } }
 $('toaiCp').onclick = () => copyAi();
-$('toaiGo').onclick = () => { if ($('toaiGo').dataset.long) copyAi('內容太長，已先複製。新對話打開後貼上再送出。'); };
+$('toaiGo').onclick = () => { if ($('toaiGo').dataset.long) copyAi('內容太長，已先複製。新對話打開後，在輸入框最後貼上再送出。'); };
 setInterval(() => { if (!$('home').hidden) toai(); }, 2000);
 
 /* ---------- 來源清單 ---------- */
@@ -169,9 +171,9 @@ $('fsnap').onchange = async e => {
 $('ask').onclick = async () => {
   const v = $('url').value.trim();
   if (!/^https?:\/\/\S+$/i.test(v)) { say('網址要用 http 或 https 開頭。'); return; }
-  if (/(youtube\.com|youtu\.be)\//i.test(v)) { say('YouTube 放不進這個板子（平台不准把別的網站放進來）。請在 YouTube 暫停，用手機錄影或截一張，用「＋ 影片」或「＋ 圖片」加進來。'); return; }
+  if (/(youtube\.com|youtu\.be)\//i.test(v)) { say('YouTube 放不進來。請在 YouTube 暫停後截圖或錄影，再用「＋ 圖片」或「＋ 影片」加入。'); return; }
   const s = { id: 's' + stamp(), kind: 'web', title: v.replace(/^https?:\/\//, '').slice(0, 60), src_url: v, at: new Date().toISOString(), status: 'wait' };
-  if (await put(s)) { cloud.push(s); say('已送出。跟 Claude 說一聲「拍快照」，好了這一列會變成「可以標了」。'); }
+  if (await put(s)) { cloud.push(s); say('加好了。去對話跟 Claude 說「拍快照」，拍好這一列會變成「可以標了」。'); }
   else { local.push(Object.assign(s, { local: '' })); say('現在沒連線。把網址直接貼到對話給 Claude。'); }
   $('url').value = ''; renderList();
 };
@@ -194,7 +196,7 @@ async function open(s) {
   const src = s.local || s.url || (s.asset ? '/_blob/' + s.asset : '');
   const box = el('div', 'pic'), im = el('img'); im.alt = s.title || ''; im.src = src; box.appendChild(im); view.appendChild(box);
   if (s.elData) boxes(box, s.elData, src);
-  else if (s.el) { try { const t = await (await fetch(s.elUrl || '/_blob/' + s.el)).json(); if (cur === s) boxes(box, t, src); } catch (e) { view.appendChild(el('p', 'tip', '位置表讀不到，只能用座標標。')); } }
+  else if (s.el) { try { const t = await (await fetch(s.elUrl || '/_blob/' + s.el)).json(); if (cur === s) boxes(box, t, src); } catch (e) { view.appendChild(el('p', 'tip', 'elements.json 讀不到，只能直接在圖上標。')); } }
 }
 /* 網頁快照：照位置表在圖上疊一層看不見的塊，標記層就認得出「標到哪一塊」；摳搬時那一塊帶著自己的畫面浮起來 */
 function boxes(root, t, src) {

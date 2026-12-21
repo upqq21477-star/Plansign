@@ -9,10 +9,10 @@ Two ways. A needs nothing installed. B makes the board work the way we use it ou
 1. Open `markup-board.html` in any browser and mark what you want changed. 在任何瀏覽器打開 `markup-board.html`，照平常標。
 2. Go back to the board's home screen. A blue box says how many marks are not handed over yet. 回到首頁，會看到藍框「有幾張、幾處標記還沒交出去」。
 3. Tap **交給 Claude ↗**. A new Claude chat opens with the marks already filled in. Tap send. 按「交給 Claude ↗」，會開一個新的 Claude 對話，內容已經填好，按送出。
-4. If there are too many marks for a link, the board copies them first and the new chat opens with a short line. Paste, then send. 標記太多塞不進連結時，會先幫你複製，新對話打開後貼上再送出。
+4. If there are too many marks for a link, the board copies them first and the new chat opens with a short line. Paste, then send. 標記太多塞不進連結時，會先幫你複製，新對話打開後，在輸入框最後貼上再送出。
 
 Limit: Claude gets the text and the positions (as fractions of the picture), not your picture. If it needs to see the picture, attach the same image in that chat.
-限制：Claude 只拿到文字和位置比例，看不到你的圖；要它看圖，在同一個對話附上同一張圖。
+注意：Claude 只拿到文字和位置比例，看不到你的圖；要它看圖，在同一個對話附上同一張圖。
 
 The link uses `claude.ai/new?q=…`, which fills in the message without sending it. This works on claude.ai today according to several public reports; it is not an official, documented API and may change. If the chat opens empty, use **複製** in the same box and paste.
 連結用的是 `claude.ai/new?q=…`（打開時填好、不自動送出）。多個公開來源說現在可用，但不是官方文件寫的功能，可能會變；打開是空的就按同一框的「複製」再貼上。
@@ -41,7 +41,7 @@ Send me the link. After that:
 發布好給我連結。之後的用法：
 - 我說「標好了」，你讀 marks 裡還沒處理的每一筆：where 是哪個來源，strokes 每一項是一處（位置是圖上的比例 0 到 1，加上我寫的字），note 是我的說明。
 - 照每一處改。改完在那一筆寫 done: true 和一句話的 reply，板子上就會顯示「已處理」。
-- 我加「網頁」來源（狀態 wait）而你拍不到那個網頁時，跟我說，我改用「＋圖片」放截圖。
+- 我加「網頁」來源（狀態 wait）而你拍不到那個網頁時，跟我說，我改用「＋ 圖片」放截圖。
 ```
 
 3. Open the link Claude gives you. Add an image, a video or a web snapshot, tap **暫停 (Pause)** top-right, and mark. 打開 Claude 給的連結，加圖片、影片或網頁快照，按右上「暫停」開始標。

@@ -1,4 +1,4 @@
-/* snap_mark.js v2.4 — pause-and-mark layer / 暫停標記層（MIT, part of Plansign）
+/* snap_mark.js v2.5 — pause-and-mark layer / 暫停標記層（MIT, part of Plansign）
    Add this one file to any web page. A "Pause" button freezes the screen; then circle, draw arrows, or lift a block and drag it,
    with a note beside each mark; "Save" stores coordinates and text (no screenshots, no AI). Video on the page is paused and its time recorded.
    整份貼進任何網頁的 <script> 就能用：按「暫停」定格，圈、拉箭頭、摳一塊拖到別處，每一處旁邊寫說明；存的是座標和文字，不產生圖、不用 AI。
@@ -8,8 +8,8 @@
   if (window.__snapMark) return; window.__snapMark = 1;
   const CFG = Object.assign({
     page: document.title || '網頁', ver: '', coll: 'marks', where: null, side: 'right', heads: 'h1,h2,h3,h4,summary', blocks: 'li,tr,td,th,details,figure,article,section>div,[id]',
-    chips: ['看不懂', '字太小', '太擠', '太長', '位置不對', '不要這塊', '顏色不對', '數字怪', '點了沒反應'],
-    moveChips: ['搬到這裡', '跟這塊對調', '併進這塊']
+    chips: ['看不懂', '字太小', '太擠', '太長', '位置不對', '拿掉這塊', '顏色不對', '數字不對', '點了沒反應'],
+    moveChips: ['搬到這裡', '跟這塊對調', '合併到這塊']
   }, window.SNAP_CFG || {});
   const LS = 'snapmarks:' + CFG.page;
   const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -32,26 +32,27 @@
 .snp-ov.left .snp-where{left:auto;right:6px}
 .snp-pop{position:absolute;width:min(276px,calc(100% - 16px));background:var(--card,#fff);color:var(--tx,#191919);border:2px solid #e0102e;border-radius:12px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px;touch-action:auto}
 .snp-pop .hd{font-weight:700;margin-bottom:4px}
-.snp-pop .cs{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.snp-pop .cs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px}
+.snp-pop textarea::placeholder{color:color-mix(in srgb,currentColor 68%,transparent);opacity:1}
 .snp-col button.lst.has{background:var(--acc,#1f6fc8);color:var(--onacc,#fff);border-color:transparent}
-.snp-done{text-align:center;padding:18vh 8px 0}.snp-done .ck{font-size:56px;line-height:1;color:var(--good,#0b7a3e)}.snp-done h2{font-size:22px;margin:10px 0}.snp-done p{font-size:16px;color:var(--tx,#191919);line-height:1.7;margin:8px 0}.snp-done button{margin-top:18px;min-width:180px}
+.snp-done{text-align:center;padding:18vh 8px 0}.snp-done .ck{font-size:56px;line-height:1;color:var(--good,#0b7a3e)}.snp-done h2{font-size:22px;margin:10px 0}.snp-done .ck.no{color:var(--warn,#b45309)}.snp-done p{font-size:16px;color:var(--tx,#191919);line-height:1.7;margin:8px 0}.snp-done button{margin-top:18px;min-width:180px}
 .snp-sum{font-size:15px!important;color:var(--tx,#191919)!important;font-weight:600}
 .snp-list .snp-x{position:sticky;top:0;float:right;width:44px;padding:0;margin:0 0 0 8px;font-size:18px;z-index:1}
 .snp-pop textarea{display:block;width:100%;min-height:54px;font-family:inherit;font-size:16px;border:1px solid var(--bd2,#858585);border-radius:8px;padding:6px;background:var(--bg,#f6f6f4);color:var(--tx,#191919)}
 .snp-pop .bt{display:flex;gap:6px;margin-top:6px}.snp-pop .bt button{flex:1}
 .snp-pop button,.snp-list button,.snp-warn button{min-height:44px;border:1px solid var(--bd2,#858585);background:var(--card,#fff);color:var(--tx,#191919);border-radius:22px;padding:0 12px;font-family:inherit;font-size:14px;white-space:nowrap}
-.snp-pop .cs button{flex:none;min-width:auto}
+.snp-pop .cs button{flex:none;min-width:auto;padding:0 9px}
 .snp-pop .cs button[aria-pressed=true]{border:2px solid #e0102e;color:#e0102e;font-weight:700}
 .snp-pop button.snp-go,.snp-list button.snp-go,.snp-warn button.snp-go{background:var(--acc,#1f6fc8);color:var(--onacc,#fff);border-color:transparent;font-weight:700}
 .snp-warn{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .snp-warn div{background:var(--card,#fff);color:var(--tx,#191919);border-radius:14px;padding:16px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .snp-warn p{margin:0 0 4px;font-weight:700}
 .snp-list{position:fixed;inset:0;z-index:1050;background:var(--bg,#f6f6f4);color:var(--tx,#191919);overflow-y:auto;padding:12px 12px 90px;font-size:14px}
-.snp-list h2{font-size:18px;margin:0 0 4px}.snp-list p{margin:4px 0;color:var(--tx2,#666);font-size:13px}
-.snp-it{background:var(--card,#fff);border:1px solid var(--ln,#e3e3e0);border-radius:12px;padding:10px;margin:8px 0}
-.snp-it b{display:block;font-size:15px}.snp-it small{display:block;color:var(--tx2,#666);font-size:13px;margin-top:2px}
+.snp-list h2{font-size:18px;margin:0 0 4px}.snp-list p{margin:4px 0;color:var(--tx2,var(--mut,color-mix(in srgb,currentColor 72%,transparent)));font-size:13px}
+.snp-it{background:var(--card,#fff);border:1px solid var(--ln,color-mix(in srgb,currentColor 18%,transparent));border-radius:12px;padding:10px;margin:8px 0}
+.snp-it b{display:block;font-size:15px}.snp-it small{display:block;color:var(--tx2,var(--mut,color-mix(in srgb,currentColor 72%,transparent)));font-size:13px;margin-top:2px}
 .snp-it .st{display:inline-block;margin-top:6px;font-size:13px;font-weight:600}.snp-it .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.snp-foot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 12px;background:var(--card,#fff);border-top:1px solid var(--ln,#e3e3e0)}.snp-foot button{flex:1}
+.snp-foot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 12px;background:var(--card,#fff);border-top:1px solid var(--ln,color-mix(in srgb,currentColor 18%,transparent))}.snp-foot button{flex:1}
 .snp-list textarea{width:100%;min-height:160px;font:13px/1.5 monospace;margin-top:8px}
 .snp-toast{position:fixed;left:12px;right:76px;bottom:24px;z-index:1200;background:#222;color:#fff;border:1px solid #777;border-radius:12px;padding:12px 14px;font-size:14px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 @media print{.snp-col{display:none}}`));
@@ -84,7 +85,7 @@
   /* ---------- 右上角按鍵：常駐「暫停／啟動」「離開」，其餘暫停後才出現 ---------- */
   const col = $('div', 'snp-col' + (CFG.side === 'left' ? ' left' : ''));
   const key = (ico, lab, f, cls) => { const b = btn(cls || '', null, f); b.append($('b', '', ico), $('span', '', lab)); b.setAttribute('aria-label', lab); return b; };
-  let ov = null, cv = null, ctx = null, S = null, listEl = null, folded = false;
+  let ov = null, cv = null, ctx = null, S = null, listEl = null, folded = false, copied = false;
   const K = {
     mini: key('✎', '', () => { folded = false; paint(); }, 'mini'),
     run: key('⏸', '暫停', () => (ov ? resume() : freeze()), 'main'),
@@ -111,13 +112,13 @@
   }
   function tool(k) { closePop(); S.tool = k; paint(); toast(k === 'mark' ? '點一下或圈起來，就會標一個編號，旁邊可以寫說明。' : k === 'arrow' ? '從要搬的那塊，拉到要放的位置。' : '點一塊或圈一塊，它會浮起來，再拖到要放的位置。'); }
   let toastT = null;
-  function toast(t) { document.querySelectorAll('.snp-toast').forEach(e => e.remove()); const e = $('div', 'snp-toast', t); e.setAttribute('role', 'status'); if (col.classList.contains('left')) { e.style.left = '76px'; e.style.right = '12px'; } document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 3200); }
+  function toast(t, ms) { document.querySelectorAll('.snp-toast').forEach(e => e.remove()); const e = $('div', 'snp-toast', t); e.setAttribute('role', 'status'); if (col.classList.contains('left')) { e.style.left = '76px'; e.style.right = '12px'; } document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), ms || 3200); }
   /* 沒存就啟動或離開：跳警告 */
   function warn(then) {
     const w = $('div', 'snp-warn'), box = $('div'); w.setAttribute('role', 'alertdialog');
     box.append($('p', '', '這個畫面有 ' + S.strokes.length + ' 處標示還沒儲存。'),
       btn('snp-go', '儲存，再恢復', () => { w.remove(); if (save()) { thaw('已儲存，畫面已恢復。'); then && then(); } }),
-      btn('', '不存，直接恢復', () => { w.remove(); thaw('沒有儲存，畫面已恢復。'); then && then(); }),
+      btn('', '不存，丟掉這 ' + S.strokes.length + ' 處標示', () => { w.remove(); thaw('沒有儲存，畫面已恢復。'); then && then(); }),
       btn('', '回去繼續標', () => w.remove()));
     w.appendChild(box); document.body.appendChild(w);
   }
@@ -343,12 +344,12 @@
       open: S.open || [], doc: [document.documentElement.scrollWidth, document.documentElement.scrollHeight], fmt: 2
     };
     if (typeof CFG.extra === 'function') { try { const x = CFG.extra(m); if (x && typeof x === 'object') for (const k2 in x) if (!(k2 in m) || k2 === 'src' || k2 === 'geo') m[k2] = x[k2]; } catch (e) {} }
-    const k = marks.findIndex(x => x.id === m.id); if (k >= 0) marks[k] = m; else marks.push(m); keep();
+    const k = marks.findIndex(x => x.id === m.id); if (k >= 0) marks[k] = m; else marks.push(m); copied = false; keep();
     S.dirty = false; S.saved = true; paint();
     const n = marks.indexOf(m) + 1;
     if (cloud === 'on') { push(m); toast('已儲存第 ' + n + ' 張，已送給 AI。按「啟動」恢復操作。'); }
     else if (cloud === 'wait') toast('已儲存第 ' + n + ' 張，連上後會自動送出。按「啟動」恢復操作。');
-    else toast('已儲存第 ' + n + ' 張（存在這支裝置）。按「啟動」恢復操作。');
+    else toast('已儲存第 ' + n + ' 張（存在這台裝置）。按「啟動」恢復操作。');
     return true;
   }
 
@@ -376,37 +377,42 @@
     const xb = btn('snp-x', '✕', closeList); xb.setAttribute('aria-label', '關閉'); listEl.appendChild(xb);
     const und = marks.filter(m => !m.done), cnt = a => a.reduce((n, m) => n + (m.strokes || []).length, 0), sent = und.filter(m => m.sync === 'cloud').length;
     listEl.appendChild($('h2', '', '結算（' + und.length + ' 張，共 ' + cnt(und) + ' 處）'));
-    listEl.appendChild($('p', 'snp-sum', und.length ? '已送出 ' + sent + ' 張' + (und.length - sent ? '、只在這支裝置 ' + (und.length - sent) + ' 張' : '') + (marks.length - und.length ? '；另外 ' + (marks.length - und.length) + ' 張 AI 已處理' : '') + '。看過沒問題就按下面「完成」。' : marks.length ? '沒有新的標記。下面 ' + marks.length + ' 張 AI 已處理。' : '還沒有標記。'));
-    if (cloud !== 'on') listEl.appendChild($('p', '', cloud === 'wait' ? '正在連線。連上後會自動送出。' : '這個頁面現在沒有連線，標記只存在這支裝置。按下面「複製全部」，貼到對話給 AI。'));
+    const uns = und.length - sent, needCopy = uns > 0 && cloud !== 'wait' && !copied;
+    listEl.appendChild($('p', 'snp-sum', und.length ? [sent ? '已送出 ' + sent + ' 張' : '', uns ? '只在這台裝置 ' + uns + ' 張' : ''].filter(Boolean).join('、') + (marks.length - und.length ? '；另外 ' + (marks.length - und.length) + ' 張 AI 已處理' : '') + '。' + (needCopy ? '還沒交給 AI：按「複製全部」，貼到對話。' : uns && copied ? '已複製，回對話貼上 AI 才看得到。' : '看過沒問題就按下面「完成」。') : marks.length ? '沒有新的標記。下面 ' + marks.length + ' 張 AI 已處理。' : '還沒有標記。'));
+    if (cloud !== 'on') listEl.appendChild($('p', '', cloud === 'wait' ? '正在連線。連上後會自動送出。' : '這個頁面現在沒有連線，標記只存在這台裝置。'));
     marks.slice().reverse().forEach(m => {
       const it = $('div', 'snp-it'), row = $('div', 'row');
       it.appendChild($('b', '', m.where + (m.video && m.video.length ? '｜影片 ' + mmss(m.video[0].t) : '')));
       m.strokes.forEach(s => it.appendChild($('small', '', line(s)))); if (m.note) it.appendChild($('small', '', '說明：' + m.note));
-      const st = $('span', 'st', hm(m.at) + '｜' + (m.done ? '已處理' + (m.reply ? '：' + m.reply : '') : m.sync === 'cloud' ? '已送出' : m.sync === 'fail' ? '送出失敗，只在這支裝置' : '只在這支裝置'));
+      const st = $('span', 'st', hm(m.at) + '｜' + (m.done ? '已處理' + (m.reply ? '：' + m.reply : '') : m.sync === 'cloud' ? '已送出' : m.sync === 'fail' ? '送出失敗，只在這台裝置' : '只在這台裝置'));
       const del = btn('', '刪除', () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '再按一次刪除'; del.style.borderColor = del.style.color = '#e0102e'; setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = '刪除'; del.style.borderColor = del.style.color = ''; } }, 4000); return; }
-        marks = marks.filter(x => x !== m); keep(); if (db && m.sync === 'cloud') db.doc(CFG.coll + '/' + m.id).delete().catch(() => {}); renderList(); });
+        marks = marks.filter(x => x !== m); copied = false; keep(); if (db && m.sync === 'cloud') db.doc(CFG.coll + '/' + m.id).delete().catch(() => {}); renderList(); });
       row.append(st, del);
       it.appendChild(row); listEl.appendChild(it);
     });
     if (keepTa) listEl.appendChild(keepTa);
     const foot = $('div', 'snp-foot');
-    const cp = btn('', '複製全部', () => {
+    const cp = btn(needCopy ? 'snp-go' : '', '複製全部', () => {
       const t = asText(), show = () => { let ta = listEl.querySelector('textarea'); if (!ta) { ta = $('textarea'); ta.readOnly = true; ta.setAttribute('aria-label', '標記內容'); listEl.insertBefore(ta, foot); } ta.value = t; ta.focus(); ta.select(); toast('自動複製不了。長按上面的文字框，選「全選」再「複製」。'); };
-      try { navigator.clipboard.writeText(t).then(() => toast('已複製。回對話貼上就好。'), show); } catch (e) { show(); }
+      try { navigator.clipboard.writeText(t).then(() => { copied = true; renderList(); toast('已複製。回對話貼上就好。'); }, show); } catch (e) { show(); }
     });
-    foot.append(btn('', '繼續標', closeList), cp, btn('snp-go', '完成', finish)); listEl.appendChild(foot);
+    foot.append(btn('', '繼續標', closeList), cp, btn(needCopy ? '' : 'snp-go', '完成', finish)); listEl.appendChild(foot);
   }
   /* 完成：明顯的結束畫面，寫清楚送出了沒、下一步做什麼 */
   function finish() {
     const und = marks.filter(m => !m.done), k = und.reduce((n, m) => n + (m.strokes || []).length, 0), sent = und.filter(m => m.sync === 'cloud').length; let extra = '';
     if (typeof CFG.onDone === 'function') { try { const r = CFG.onDone(marks.slice()); if (typeof r === 'string') extra = r; } catch (e) {} }
+    const uns = und.length - sent, back = () => { closeList(); folded = true; paint(); };
+    if (!und.length) { back(); toast('沒有新的標記。'); return; }
+    if (!uns) { back(); toast('✔ 結算完成：' + und.length + ' 張、' + k + ' 處都送給 AI 了。' + (extra || '回對話說一聲「標好了」就行。'), 6500); return; }
     listEl.textContent = ''; listEl.classList.add('fin'); const d = $('div', 'snp-done'); d.setAttribute('role', 'status');
-    d.append($('div', 'ck', '✔'), $('h2', '', '結算完成'));
-    if (!und.length) d.appendChild($('p', '', '這次沒有新的標記。'));
-    else if (sent === und.length) d.append($('p', '', und.length + ' 張、' + k + ' 處，都送給 AI 了。'), $('p', '', extra || '回對話說一聲「標好了」就行。'));
-    else d.append($('p', '', und.length + ' 張、' + k + ' 處。其中 ' + (und.length - sent) + ' 張只存在這支裝置，AI 還看不到。'), $('p', '', '按「回去結算」，再按「複製全部」，貼到對話給 AI。')); if (extra && und.length && sent !== und.length) d.appendChild($('p', '', extra));
-    if (und.length && sent !== und.length) d.appendChild(btn('', '回去結算', () => { listEl.classList.remove('fin'); renderList(); }));
-    d.appendChild(btn('snp-go', '回到頁面', () => { closeList(); folded = true; paint(); }));
+    const wait = cloud === 'wait';
+    d.append($('div', 'ck no', '!'), $('h2', '', wait ? '還沒送出' : copied ? '已複製，還沒貼給 AI' : '還沒交給 AI'));
+    d.append($('p', '', und.length + ' 張、' + k + ' 處。其中 ' + uns + ' 張只存在這台裝置，AI 還看不到。'),
+      $('p', '', wait ? '連上後會自動送出。連不上就按「回去結算」，再按「複製全部」，貼到對話。' : copied ? '回對話貼上，AI 才看得到。' : '按「回去結算」，再按「複製全部」，貼到對話給 AI。'));
+    if (extra) d.appendChild($('p', '', extra));
+    d.appendChild(btn(copied ? '' : 'snp-go', '回去結算', () => { listEl.classList.remove('fin'); renderList(); }));
+    d.appendChild(btn(copied ? 'snp-go' : '', '回到頁面', back));
     listEl.appendChild(d);
   }
   paint();

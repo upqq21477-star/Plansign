@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 — 2026-12-21 (markup board: review fixes)
+- Independent design and Chinese-wording review. Dark mode: the 交給 Claude button and grey text now meet 4.5:1 contrast. Shorter hint text; the URL button says 加入 (add), not 送出 (send).
+- Marking layer v2.5: when marks are not sent yet, wrap-up makes **複製全部 (Copy all)** the main button and no longer shows a green tick; the discard option says marks will be dropped; quick reasons wrap instead of scrolling sideways; when everything was sent, 完成 closes directly.
+
 ## 0.13 — 2026-12-21 (markup board: Claude entry)
 - Markup board home screen: when marks are not in a Claude artifact database, a box shows how many are pending and a **交給 Claude ↗** button that opens a new Claude chat with the marks filled in (`claude.ai/new?q=`; too long for a link → copied first, then paste). The wrap-up screen points to it.
 - New `draw-confirm/use-with-claude.md`: no-setup hand-off, and a paste-in prompt that has Claude publish the board as an artifact with a database so marks sync and come back marked as handled.

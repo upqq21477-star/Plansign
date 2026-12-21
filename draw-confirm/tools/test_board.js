@@ -75,7 +75,7 @@ const MOCK = `(() => {
   /* 5. 沒存就啟動要警告 */
   await p.getByRole('button', { name: '啟動' }).click(); await p.waitForTimeout(150);
   ok(await p.locator('.snp-warn').count() === 1, '沒存就啟動要跳警告');
-  await p.getByRole('button', { name: '不存，直接恢復' }).click(); await p.waitForTimeout(150);
+  await p.getByRole('button', { name: /^不存/ }).click(); await p.waitForTimeout(150);
   ok(await p.locator('.snp-ov').count() === 0, '恢復後不再定格');
   ok(await p.evaluate(() => [...document.querySelectorAll('.bx')].every(e => e.style.zIndex !== '800')), '摳搬的塊要放回原位');
   /* 6. 回清單：等快照的那列、已標張數 */
@@ -128,7 +128,7 @@ const MOCK = `(() => {
     ok(href.startsWith('https://claude.ai/new?q=') && href.length <= 7000, '連結格式或長度：' + href.length);
     const q = decodeURIComponent(href.split('?q=')[1]);
     if (!long) ok(q.includes('按鈕改大一點') && q.includes('第 1 處'), '連結要帶標記內容');
-    else ok(/下一則貼上/.test(q) && (await go.getAttribute('data-long')) === '1', '太長要改成先複製再貼');
+    else ok(/從標記板複製/.test(q) && (await go.getAttribute('data-long')) === '1', '太長要改成先複製再貼');
     ok(new RegExp(n + ' 處').test(await p4.locator('#toaiN').innerText()), '要寫幾處');
     const box = await go.boundingBox(); ok(box && box.height >= 44, '按鍵高度');
     await c4.close();
