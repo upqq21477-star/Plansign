@@ -43,6 +43,13 @@ body:has(.snp-ov) #bar>*{visibility:hidden}
 .bx>span{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;color:transparent;font-size:1px;pointer-events:none}
 #view video{width:100%;max-height:calc(100vh - 70px);display:block;background:#000}
 .tip{padding:8px 12px;font-size:14px;color:var(--mut)}
+#toai{border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin:10px 0}
+#toai p{margin:0 0 8px}
+#toai .row{display:flex;gap:8px;flex-wrap:wrap}
+#toai a,#toai button{min-height:44px;padding:0 16px;border-radius:10px;font:inherit;display:inline-flex;align-items:center;text-decoration:none}
+#toai a{background:var(--acc);color:#fff;font-weight:700}
+#toai button{border:1px solid var(--line,#999);background:transparent;color:inherit}
+#toai small{display:block;margin-top:8px;color:var(--mut)}
 #old{display:inline-block;margin-top:18px;min-height:44px;line-height:44px;color:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -60,6 +67,7 @@ body:has(.snp-ov) #bar>*{visibility:hidden}
   <div id="webrow"><input id="url" type="url" inputmode="url" placeholder="貼上網址" aria-label="網頁網址"><button id="ask" class="go" type="button">送出</button></div>
   <div id="snaprow" class="msg" hidden><label class="pick">或選快照檔<input id="fsnap" type="file" accept="image/*,.json,application/json" multiple></label><small>一張整頁截圖；有位置表（elements.json）就一起選</small></div>
   <p class="msg" id="msg" role="status"></p>
+  <div id="toai" hidden><p id="toaiN"></p><div class="row"><a id="toaiGo" href="https://claude.ai/new" target="_blank" rel="noopener">交給 @@CLAUDE@@ ↗</a><button id="toaiCp" type="button">複製</button></div><small>會開一個新的 @@CLAUDE@@ 對話，標記內容已經填好，按送出就行。想讓標記自動同步：把這個頁面交給 @@CLAUDE@@ 發布成 artifact（做法在 Plansign 倉庫 draw-confirm/use-with-claude.md）。</small></div>
   <ol class="how">
     <li>打開一個來源，按右上角「暫停」，畫面就定住。</li>
     <li>標示、箭頭、摳搬，每一處旁邊寫要改什麼，按「儲存」。</li>
@@ -74,7 +82,9 @@ body:has(.snp-ov) #bar>*{visibility:hidden}
 <script>
 window.SNAP_CFG = { page: 'board', coll: 'marks', heads: '.bx-h', blocks: '.bx', where: () => (window.__boardCur ? window.__boardCur.title : '來源清單'),
   /* 儲存時併進那筆：哪個來源、圖在畫面上的位置（換算「在圖上的幾成位置」用，跟手機大小無關） */
-  extra: () => (window.__boardGeo ? window.__boardGeo() : {}) };
+  extra: () => (window.__boardGeo ? window.__boardGeo() : {}),
+  /* 沒連上雲端時，結算畫面多一句：首頁有「交給 Claude」 */
+  onDone: () => (window.SNAP && SNAP.state() !== 'on' ? '也可以回首頁按「交給 @@CLAUDE@@」：開新對話、內容自動填好。' : '') };
 </script>
 <script>
 /*@@SNAP@@*/
@@ -91,11 +101,29 @@ const ST = { ready: '可以標了', wait: '等 Claude 拍快照（跟 Claude 說
 let db = null, assets = null, cloud = [], local = [], cur = null;
 const say = t => { $('msg').textContent = t; };
 
+/* ---------- 交給 Claude：沒連上雲端時，把還沒處理的標記帶進新對話 ---------- */
+const AI_URL = 'https://claude.ai/new?q=', AI_MAX = 7000;
+const aiText = () => '我在標記板上標了要改的地方，請照每一處改；位置是比例（0 到 1，從左上算起），看不懂的先問我。\n\n' + SNAP.text();
+function pending() { try { return SNAP.marks().filter(m => !m.done && m.sync !== 'cloud'); } catch (e) { return []; } }
+function toai() {
+  const box = $('toai'); if (!box || !window.SNAP) return;
+  const xs = pending(), n = xs.reduce((k, m) => k + (m.strokes || []).length, 0);
+  box.hidden = !xs.length || SNAP.state() === 'on'; if (box.hidden) return;
+  $('toaiN').textContent = '有 ' + xs.length + ' 張、' + n + ' 處標記還沒交出去。';
+  const q = AI_URL + encodeURIComponent(aiText());
+  $('toaiGo').href = q.length <= AI_MAX ? q : AI_URL + encodeURIComponent('我從標記板複製了要改的地方，下一則貼上。');
+  $('toaiGo').dataset.long = q.length > AI_MAX ? '1' : '';
+}
+function copyAi(after) { const t = aiText(); try { navigator.clipboard.writeText(t).then(() => say(after || '已複製。回對話貼上就好。'), () => say('自動複製不了：按右上「暫停」→「結算」→「複製全部」。')); } catch (e) { say('自動複製不了：按右上「暫停」→「結算」→「複製全部」。'); } }
+$('toaiCp').onclick = () => copyAi();
+$('toaiGo').onclick = () => { if ($('toaiGo').dataset.long) copyAi('內容太長，已先複製。新對話打開後貼上再送出。'); };
+setInterval(() => { if (!$('home').hidden) toai(); }, 2000);
+
 /* ---------- 來源清單 ---------- */
 function all() { const m = new Map(); cloud.forEach(s => m.set(s.id, s)); local.forEach(s => m.set(s.id, Object.assign({}, m.get(s.id) || {}, s))); return [...m.values()].sort((a, b) => (a.at < b.at ? 1 : -1)); }
 function count(id) { try { return (window.SNAP ? SNAP.marks() : []).filter(m => m.hash === '#s=' + id && !m.done).length; } catch (e) { return 0; } }
 function renderList() {
-  const ul = $('list'); ul.textContent = '';
+  toai(); const ul = $('list'); ul.textContent = '';
   const xs = all(); if (!xs.length) { ul.appendChild(el('li', '', '')).appendChild(el('p', 'tip', '還沒有來源。從上面加一個。')); return; }
   xs.forEach(s => {
     const li = el('li'), b = el('button'); b.type = 'button';

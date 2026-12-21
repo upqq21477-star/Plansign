@@ -28,6 +28,9 @@ What gets saved is **coordinates and text, not pictures**: for a web snapshot, w
 Limits (verified from the platform rules, not by trying every site): a page cannot embed other sites or YouTube, so web pages come in as snapshots and YouTube as a screen recording or screenshot. Outside a Claude artifact, marks stay on the device: use **複製全部 (Copy all)** in 結算 and paste into any AI chat.
 限制：頁面不能嵌入別的網站和 YouTube，所以網頁用快照、YouTube 用錄影或截圖。不在 Claude artifact 裡時標記只存在這台裝置，用結算裡的「複製全部」貼給任何 AI。
 
+**Use it with Claude / 接 Claude**: outside Claude, the home screen shows **交給 Claude ↗** once you have marks; it opens a new Claude chat with the marks filled in. To make marks sync by themselves, have Claude publish the board as an artifact: steps and a paste-in prompt in [`use-with-claude.md`](use-with-claude.md).
+不在 Claude 裡時，有標記首頁就會出「交給 Claude ↗」，開新對話、內容填好；要標記自動同步，請 Claude 把板子發布成 artifact，步驟和整段可貼的話在 [`use-with-claude.md`](use-with-claude.md)。
+
 - `snap-mark.js`: the marking layer on its own. Add it to any page of yours with one `<script>`; settings are listed at the top of the file. 標記層本身，一個 `<script>` 就能裝進你自己的網頁。
 - `tools/board_snap.js <page.html|url|screenshot> <out-dir> [--open]`: phone-width snapshot + element table (Node + Playwright). `--open` expands collapsed sections first.
 - `tools/board_read.py <dir> [--crop]`: turns saved marks into one line per mark (source, block, position, note).

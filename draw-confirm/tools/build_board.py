@@ -4,7 +4,7 @@
 用法：python3 -I build_board.py --src <board.src.html> --snap <snap_mark.js> --out <輸出.html> [--old <舊版頁>] [--public]
       python3 -I build_board.py --snap <snap_mark.js> --export-snap <輸出.js>     只輸出公開版標記層
   --old：首頁最下面「舊版」連結指到哪（預設 draw-confirm.html）。
-  --public：通用版——畫面文字的「Claude」換成「AI」，標記層開頭的內部改版說明換成一段通用說明；程式碼不動。
+  --public：通用版——畫面文字的「Claude」換成「AI」（@@CLAUDE@@ 標的入口除外），標記層開頭的內部改版說明換成一段通用說明；程式碼不動。
 頁首註解記標記層版本和雜湊，對得出是哪一版。"""
 import hashlib, pathlib, re, sys
 
@@ -43,7 +43,8 @@ def main():
     page = pathlib.Path(src).read_text(encoding='utf-8').replace('/*@@SNAP@@*/', js).replace('@@OLD@@', old)
     if pub:
         page = re.sub(r'Claude(?![A-Za-z])', 'AI', page)
-    page = page.replace('<!-- @@VERSION@@ -->', f'<!-- 畫圖確認板 v3.1 通用標記板{"（公開版）" if pub else ""}｜標記層 snap_mark.js {ver} sha {sha} -->')
+    page = page.replace('@@CLAUDE@@', 'Claude')  # 「交給 Claude」入口：公開版也保留 Claude 這個名字
+    page = page.replace('<!-- @@VERSION@@ -->', f'<!-- 畫圖確認板 v3.2 通用標記板{"（公開版）" if pub else ""}｜標記層 snap_mark.js {ver} sha {sha} -->')
     pathlib.Path(out).write_text(page, encoding='utf-8')
     print(f'OK {out}（{len(page.encode()):,} 位元組；標記層 {ver} {sha}{"；公開版" if pub else ""}）')
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13 — 2026-12-21 (markup board: Claude entry)
+- Markup board home screen: when marks are not in a Claude artifact database, a box shows how many are pending and a **交給 Claude ↗** button that opens a new Claude chat with the marks filled in (`claude.ai/new?q=`; too long for a link → copied first, then paste). The wrap-up screen points to it.
+- New `draw-confirm/use-with-claude.md`: no-setup hand-off, and a paste-in prompt that has Claude publish the board as an artifact with a database so marks sync and come back marked as handled.
+- `build_board.py --public` keeps the name Claude on this entry (`@@CLAUDE@@`); tests 52 → 65.
+
 ## 0.12 — 2026-12-21 (markup board)
 - New `draw-confirm/markup-board.html`: one board for images, videos and web-page snapshots. Pause, then mark (circle or tap), arrow, or lift a block and drag it; each mark has its note right beside it; save, resume (warns if unsaved), wrap up. Saves coordinates and text, not pictures.
 - New `draw-confirm/snap-mark.js`: the marking layer as a single file for any page. Each mark keeps the marked block's stable key and its position inside that block, so it can be found again after the page changes or on another screen size.

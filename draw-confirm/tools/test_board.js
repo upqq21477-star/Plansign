@@ -80,6 +80,7 @@ const MOCK = `(() => {
   ok(await p.evaluate(() => [...document.querySelectorAll('.bx')].every(e => e.style.zIndex !== '800')), '摳搬的塊要放回原位');
   /* 6. 回清單：等快照的那列、已標張數 */
   await p.locator('#back').click(); await p.waitForTimeout(200);
+  ok(await p.locator('#toai').isHidden(), '連上雲端時不顯示「交給 Claude」');
   const ls = await p.locator('#list').innerText(); ok(/等 (Claude|AI) 拍快照/.test(ls), '等快照狀態'); ok(/已標 1 張/.test(ls), '已標張數：' + ls.replace(/\n/g, '｜'));
   /* 7. 圖片：上傳、記來源 */
   await p.setInputFiles('#fimg', PNG); await p.waitForTimeout(800);
@@ -116,6 +117,22 @@ const MOCK = `(() => {
   const c2 = await b.newContext({ viewport: { width: 360, height: 700 }, isMobile: true }); const p2 = await c2.newPage(); p2.on('pageerror', e => { fail++; console.log('✗ 沒雲端時頁面錯誤 ' + e.message); });
   await p2.goto(base); await p2.waitForTimeout(300); await p2.locator('label', { hasText: '網頁' }).click(); await p2.fill('#url', 'https://example.org/b'); await p2.click('#ask');
   ok(/貼到對話/.test(await p2.locator('#msg').innerText()), '沒連線要叫他貼到對話');
+  /* 10b. 沒雲端、有標記：首頁出「交給 Claude」，連結帶好內容；太長改成先複製 */
+  const mk = (n, txt) => ({ id: 'mt' + n, at: new Date().toISOString(), where: '測試來源', view: [360, 700], scroll: [0, 0], video: [], hash: '', strokes: Array.from({ length: n }, (_, i) => ({ n: i + 1, kind: 'circle', text: txt, box: [0.1, 0.1, 0.2, 0.2] })) });
+  for (const [n, txt, long] of [[1, '按鈕改大一點', false], [60, '這一段文字太長了要整段重寫成比較短的句子', true]]) {
+    const c4 = await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true }); const p4 = await c4.newPage(); p4.on('pageerror', e => { fail++; console.log('✗ 交給 Claude 頁面錯誤 ' + e.message); });
+    await c4.addInitScript(m => localStorage.setItem('snapmarks:board', JSON.stringify([m])), mk(n, txt)); await p4.goto(base); await p4.waitForTimeout(400);
+    ok(await p4.locator('#toai').isVisible(), '沒雲端有標記要出「交給 Claude」（' + n + ' 處）');
+    const go = p4.locator('#toaiGo'), href = await go.getAttribute('href');
+    ok(/^交給 Claude/.test(await go.innerText()), '按鍵要寫 Claude：' + await go.innerText());
+    ok(href.startsWith('https://claude.ai/new?q=') && href.length <= 7000, '連結格式或長度：' + href.length);
+    const q = decodeURIComponent(href.split('?q=')[1]);
+    if (!long) ok(q.includes('按鈕改大一點') && q.includes('第 1 處'), '連結要帶標記內容');
+    else ok(/下一則貼上/.test(q) && (await go.getAttribute('data-long')) === '1', '太長要改成先複製再貼');
+    ok(new RegExp(n + ' 處').test(await p4.locator('#toaiN').innerText()), '要寫幾處');
+    const box = await go.boundingBox(); ok(box && box.height >= 44, '按鍵高度');
+    await c4.close();
+  }
   /* 11. 深色 */
   const c3 = await b.newContext({ viewport: { width: 390, height: 700 }, colorScheme: 'dark' }); const p3 = await c3.newPage(); await p3.goto(base); await p3.waitForTimeout(200);
   const dk = await p3.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color]); ok(dk[0] !== dk[1] && /rgb\(2\d, 2\d, 2\d\)/.test(dk[0]), '深色底：' + dk);
