@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 — 2026-12-22 (draw board, first version)
+- `draw-confirm/draw-confirm.html` no longer loads a font from Google. The page now makes no network request when opened and uses the phone's own Chinese font.
+- 舊版畫圖確認板不再向 Google 載入字型；打開時不連任何網路，改用手機內建的中文字。
+
 ## 0.13.1 — 2026-12-21 (markup board: review fixes)
 - Independent design and Chinese-wording review. Dark mode: the 交給 Claude button and grey text now meet 4.5:1 contrast. Shorter hint text; the URL button says 加入 (add), not 送出 (send).
 - Marking layer v2.5: when marks are not sent yet, wrap-up makes **複製全部 (Copy all)** the main button and no longer shows a green tick; the discard option says marks will be dropped; quick reasons wrap instead of scrolling sideways; when everything was sent, 完成 closes directly.
